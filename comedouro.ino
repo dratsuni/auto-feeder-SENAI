@@ -5,13 +5,13 @@
 #include <freertos/queue.h>
 #include <time.h>
 
-#include "src/conectividade/wifi/include/wifi.h"
-#include "src/http/include/http.h"
-#include "src/hx711/include/hx711.h"
-#include "src/oled/include/oled.h"
-#include "src/pinos/include/pino.h"
-#include "src/servo/include/servo.h"
-#include "src/tasks/include/task_http.h"
+#include "src/components/conectividade/wifi/include/wifi.h"
+#include "src/components/http/include/http.h"
+#include "src/components/hx711/include/hx711.h"
+#include "src/components/oled/include/oled.h"
+#include "src/components/pinos/include/pino.h"
+#include "src/components/servo/include/servo.h"
+#include "src/components/tasks/include/task_http.h"
 
 // Configuração da bancada
 static char wifi_ssid[BUFFER_SSID_SIZE] = "";
