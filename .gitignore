@@ -5,3 +5,4 @@ __pycache__/
 .clangd
 .clangd-format
 .vscode
+/frontend/js/firebase-config.js
