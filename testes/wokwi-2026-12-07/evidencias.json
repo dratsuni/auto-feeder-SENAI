@@ -1,0 +1,288 @@
+[
+  {
+    "arquivo": "01-inicio-sem-internet.png",
+    "dados_observados": {
+      "status": "01:19.866\n11%\nEditing Ultrasonic Distance Sensor\nDistance: 20cm\nets Jul 29 2019 12:21:46\r\n\r\nrst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\nconfigsip: 0, SPIWP:0xee\r\nclk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00\r\nmode:DIO, clock div:2\r\nload:0x3fff0030,len:1156\r\nload:0x40078000,len:11456\r\nho 0 tail 12 room 4\r\nload:0x40080400,len:2972\r\nentry 0x400805dc\r\nAguardando Firebase.\r\nAguardando relogio.\r\nConectado no WiFi!\r\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\nPote (bruto): 0\n",
+      "servo": 91
+    }
+  },
+  {
+    "arquivo": "02-ultrassonico-50-porcento.png",
+    "dados_observados": {
+      "ready": true,
+      "bar": {
+        "bar": true,
+        "width": 55
+      },
+      "paused": true,
+      "millis": 98800.2934500393,
+      "ssid": "Wokwi-GUEST"
+    }
+  },
+  {
+    "arquivo": "03-ultrassonico-vazio.png",
+    "dados_observados": {
+      "ready": true,
+      "bar": {
+        "bar": true,
+        "width": 0
+      },
+      "millis": 110133.65553337263,
+      "distance": [
+        [
+          "distance",
+          40
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "04-ultrassonico-90-porcento.png",
+    "dados_observados": {
+      "ready": true,
+      "bar": {
+        "bar": true,
+        "width": 99
+      },
+      "millis": 116100.33597242547
+    }
+  },
+  {
+    "arquivo": "05-comando-true-servo-acionado.png",
+    "dados_observados": {
+      "giro": true,
+      "servo": 113,
+      "millis": 118633.67412601545,
+      "load": [
+        [
+          "load",
+          0.05
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "06-tigela-150g-continua-giro.png",
+    "dados_observados": {
+      "ready": true,
+      "elapsed_ms": 16033.371990685671,
+      "servo": 112,
+      "pwm_us": [
+        1699.2193949127197,
+        1699.2183949127198,
+        1699.2183949127198,
+        1699.2183949127198,
+        1699.2193949127197
+      ],
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "07-tigela-300g-servo-parado.png",
+    "dados_observados": {
+      "ready": true,
+      "servo": 91,
+      "pwm_us": [
+        1484.3747504425048,
+        1484.3747504425048,
+        1484.3747504425048,
+        1484.3757504425048,
+        1484.3747504425048
+      ],
+      "load": [
+        [
+          "load",
+          0.3
+        ]
+      ],
+      "millis": 135200.38063066578
+    }
+  },
+  {
+    "arquivo": "08-peso-baixou-nao-repete-true.png",
+    "dados_observados": {
+      "ready": true,
+      "millis": 141000.39357492139,
+      "bar": {
+        "bar": false,
+        "width": 42
+      },
+      "servo": 91
+    }
+  },
+  {
+    "arquivo": "09-sem-programacao.png",
+    "dados_observados": {
+      "sem": true,
+      "millis": 141000.39357492139
+    }
+  },
+  {
+    "arquivo": "10-ultrassonico-sem-eco-util.png",
+    "dados_observados": {
+      "ready": true,
+      "nivelIndisponivel": true,
+      "millis": 143867.06736085043
+    }
+  },
+  {
+    "arquivo": "11-proxima-porcao-15h42-50g.png",
+    "dados_observados": {
+      "proxima": true,
+      "porcao50": true,
+      "hoje": true,
+      "millis": 152800.42419041568
+    }
+  },
+  {
+    "arquivo": "12-horario-programado-servo-acionado.png",
+    "dados_observados": {
+      "millis": 173700.47894992138,
+      "servo": 112,
+      "inicioUnix": 1796668920.0236518,
+      "load": [
+        [
+          "load",
+          0.1
+        ]
+      ],
+      "serial": "bruto): 0\nPote (bruto): 0\nIP: 10.10.0.2\r\nPote (bruto): 0\nPote (bruto): 21\nLiberando racao ate o limite da tigela.\r\nServo parado: limite da tigela atingido.\r\nPote (bruto): 126\nPote (bruto): 42\nFalha no envio do peso da tigela: -1\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nFalha na leitura da liberacao: -1\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\n"
+    }
+  },
+  {
+    "arquivo": "13-porcao-50g-atingida-servo-parado.png",
+    "dados_observados": {
+      "millis": 174233.81390825473,
+      "servo": 91,
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ],
+      "serial": "(bruto): 0\nPote (bruto): 0\nIP: 10.10.0.2\r\nPote (bruto): 0\nPote (bruto): 21\nLiberando racao ate o limite da tigela.\r\nServo parado: limite da tigela atingido.\r\nPote (bruto): 126\nPote (bruto): 42\nFalha no envio do peso da tigela: -1\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nFalha na leitura da liberacao: -1\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nPote (bruto): 42\nServo parado: porcao atingida.\r\nPote (bruto): 63\n"
+    }
+  },
+  {
+    "arquivo": "14-false-recebido-permite-novo-comando.png",
+    "dados_observados": {
+      "millis": 247234.0539927665,
+      "servo": 91,
+      "state": {
+        "_ZL7dosando": 0,
+        "_ZL14dosagem_manual": 0,
+        "_ZL13liberar_racao": 0,
+        "_ZL18liberacao_atendida": 0
+      },
+      "serial": "uto): 42\nServo parado: porcao atingida.\r\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha na leitura HTTP: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha na leitura da liberacao: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha no envio do peso da tigela: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha no envio do peso da tigela: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\n",
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "15-novo-true-aciona-servo.png",
+    "dados_observados": {
+      "millis": 284834.15346270934,
+      "servo": 112,
+      "state": {
+        "_ZL7dosando": 1,
+        "_ZL14dosagem_manual": 1,
+        "_ZL13liberar_racao": 1,
+        "_ZL18liberacao_atendida": 1
+      },
+      "serial": "uto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha na leitura da liberacao: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha no envio do peso da tigela: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha no envio do peso da tigela: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nLiberando racao ate o limite da tigela.\r\n",
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "16-falha-balanca-interrompe-servo.png",
+    "dados_observados": {
+      "millis": 286167.4898956171,
+      "servo": 92,
+      "state": {
+        "_ZL7dosando": 0,
+        "_ZL14dosagem_manual": 0,
+        "_ZL13liberar_racao": 1,
+        "_ZL18liberacao_atendida": 1
+      },
+      "serial": "3\nFalha na leitura da liberacao: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha no envio do peso da tigela: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nFalha no envio do peso da tigela: -1\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nPote (bruto): 63\nLiberando racao ate o limite da tigela.\r\nDosagem interrompida: falha na balanca.\r\n",
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "17-reinicio-mesmo-true-libera-novamente.png",
+    "dados_observados": {
+      "millis": 11533.357579165524,
+      "servo": 112,
+      "state": {
+        "_ZL7dosando": 1,
+        "_ZL14dosagem_manual": 1,
+        "_ZL13liberar_racao": 1,
+        "_ZL18liberacao_atendida": 1
+      },
+      "serial": "ets Jul 29 2019 12:21:46\r\n\r\nrst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\nconfigsip: 0, SPIWP:0xee\r\nclk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00\r\nmode:DIO, clock div:2\r\nload:0x3fff0030,len:1156\r\nload:0x40078000,len:11456\r\nho 0 tail 12 room 4\r\nload:0x40080400,len:2972\r\nentry 0x400805dc\r\nAguardando Firebase.\r\nAguardando relogio.\r\nConectado no WiFi!\r\nPote (bruto): 63\nIP: 10.10.0.2\r\nPote (bruto): 63\nPote (bruto): 63\nLiberando racao ate o limite da tigela.\r\n",
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "18-false-cancela-liberacao-em-andamento.png",
+    "dados_observados": {
+      "millis": 48966.791336972005,
+      "servo": 93,
+      "state": {
+        "_ZL7dosando": 0,
+        "_ZL14dosagem_manual": 0,
+        "_ZL13liberar_racao": 0,
+        "_ZL18liberacao_atendida": 0
+      },
+      "serial": "ets Jul 29 2019 12:21:46\r\n\r\nrst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\nconfigsip: 0, SPIWP:0xee\r\nclk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00\r\nmode:DIO, clock div:2\r\nload:0x3fff0030,len:1156\r\nload:0x40078000,len:11456\r\nho 0 tail 12 room 4\r\nload:0x40080400,len:2972\r\nentry 0x400805dc\r\nAguardando Firebase.\r\nAguardando relogio.\r\nConectado no WiFi!\r\nPote (bruto): 63\nIP: 10.10.0.2\r\nPote (bruto): 63\nPote (bruto): 63\nLiberando racao ate o limite da tigela.\r\nLiberacao cancelada pelo Firebase.\r\n",
+      "load": [
+        [
+          "load",
+          0.15
+        ]
+      ]
+    }
+  },
+  {
+    "arquivo": "19-tigela-cheia-bloqueia-liberacoes.png",
+    "dados_observados": {
+      "bloqueioAgenda": true,
+      "bloqueioManual": true,
+      "servo": 91,
+      "modified": false
+    }
+  },
+  {
+    "arquivo": "20-assert-rede-dns-http.png",
+    "dados_observados": {
+      "scrollTop": 393,
+      "height": 165,
+      "assertExiste": true
+    }
+  }
+]

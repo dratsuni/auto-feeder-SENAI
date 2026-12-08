@@ -1,0 +1,115 @@
+{
+  "stack": [
+    {
+      "pc": "0x400fe9d6",
+      "symbol": {
+        "name": "udp_new_ip_type",
+        "value": 1074784696,
+        "size": 54
+      }
+    },
+    {
+      "pc": "0x400f70c0",
+      "symbol": {
+        "name": "dns_gethostbyname_addrtype",
+        "value": 1074752856,
+        "size": 953
+      }
+    },
+    {
+      "pc": "0x400d9c26",
+      "symbol": {
+        "name": "_ZN14NetworkManager10hostByNameEPKcR9IPAddress",
+        "value": 1074633652,
+        "size": 273
+      }
+    },
+    {
+      "pc": "0x400da0b6",
+      "symbol": {
+        "name": "_ZN19NetworkClientSecure7connectEPKctS1_S1_S1_",
+        "value": 1074634896,
+        "size": 97
+      }
+    },
+    {
+      "pc": "0x400da1ae",
+      "symbol": {
+        "name": "_ZN19NetworkClientSecure7connectEPKct",
+        "value": 1074635140,
+        "size": 48
+      }
+    },
+    {
+      "pc": "0x40184635",
+      "symbol": {
+        "name": "_ZN19NetworkClientSecure7connectEPKctl",
+        "value": 1075332644,
+        "size": 27
+      }
+    },
+    {
+      "pc": "0x400d5b17",
+      "symbol": {
+        "name": "_ZN10HTTPClient7connectEv",
+        "value": 1074617016,
+        "size": 125
+      }
+    },
+    {
+      "pc": "0x400d7756",
+      "symbol": {
+        "name": "_ZN10HTTPClient11sendRequestEPKcPhj",
+        "value": 1074624292,
+        "size": 673
+      }
+    },
+    {
+      "pc": "0x400d79d7",
+      "symbol": {
+        "name": "_ZN10HTTPClient3GETEv",
+        "value": 1074624968,
+        "size": 25
+      }
+    },
+    {
+      "pc": "0x400d2d35",
+      "symbol": {
+        "name": "_ZL16fazer_requisicaoPKcS0_S0_P6String",
+        "value": 1074605036,
+        "size": 608
+      }
+    },
+    {
+      "pc": "0x400d2e5f",
+      "symbol": {
+        "name": "_Z8http_getPKcP6String",
+        "value": 1074605644,
+        "size": 29
+      }
+    },
+    {
+      "pc": "0x400d4aca",
+      "symbol": {
+        "name": "_ZL9task_httpPv",
+        "value": 1074612836,
+        "size": 396
+      }
+    }
+  ],
+  "buildKeys": [
+    "stdout",
+    "stderr",
+    "hex",
+    "eep",
+    "symbols",
+    "cacheKey"
+  ],
+  "millis": 15166.697658197574,
+  "state": {
+    "_ZL7dosando": 0,
+    "_ZL14dosagem_manual": 0,
+    "_ZL13liberar_racao": 1,
+    "_ZL18liberacao_atendida": 1
+  }
+}

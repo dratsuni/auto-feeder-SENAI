@@ -1,0 +1,24 @@
+{
+  "componentes_locais_preservados": 16,
+  "componentes_divergentes": [],
+  "ino_preservado_salvo_configuracao_da_simulacao": true,
+  "sha256_arquivos_locais": {
+    "comedouro.ino": "ed49852119e7480bccf00b2169a873109ac7c790924b11b95f5cdffbfd1ebfb7",
+    "src/components/oled/oled.cpp": "26fc4ef29e22e001ee2caeadcc065c399bc6b252cda2f17a6461bec8c53d57ac",
+    "src/components/hx711/hx711.cpp": "2477a7c22a7df47a6b2dcf6a2215350ed88af4127480fdbbfea39115a452bf3a",
+    "src/components/ultrassonico/ultrassonico.cpp": "1b1b81609910fb00affd43037c3fae3fc0a0f9b019eca9e383cbb9e57669b69a",
+    "src/components/tasks/task_http.cpp": "c447f114437f0c2471b1c7c3529d775324c08de883bc3583de9dadd7461897e3",
+    "src/components/pinos/pino.cpp": "dd4f2d1f233132d885065cc11a086bb58248083c463405b7a7be3e46b09999e3",
+    "src/components/http/http.cpp": "3da72277ebb1d406c2734eaebec98821957bf668a4c17715b15574dfef804a66",
+    "src/components/servo/servo.cpp": "98dd249028effb54751031a9c5e05613c03189314e60d50eb8cd65090e50ca71",
+    "src/components/servo/include/servo.h": "0ebed908125e6e8f8fe648fc6d339228615f42f2ce6aee600177da8155bbaf05",
+    "src/components/http/include/http.h": "3eb918cec8cc54f0611a124dbbf5badc11d618fa257e9ba149ebacbf6016af8e",
+    "src/components/pinos/include/pino.h": "1db3648af5277092795a64928be7fdde34905fff3d3db718a01b5a0e7d061bf9",
+    "src/components/tasks/include/task_http.h": "18b7539c67366ebc45e51809cba4fc7fb9b33cd8a40ec61036249654dbaeefd4",
+    "src/components/ultrassonico/include/ultrassonico.h": "1b6b3526d7ff751202594800af10fccb86bc81a0b79b68da07f0dd7a12f1aabd",
+    "src/components/conectividade/wifi/wifi.cpp": "5bc51d01e449a684eaf0fec4f5581d699788c7cecdc4ab76834f9e15d93ad625",
+    "src/components/conectividade/wifi/include/wifi.h": "1190bbdbab07f51cb3140ece4bd90910d6681437c6ccfa3fc51c98e9c2110bef",
+    "src/components/hx711/include/hx711.h": "570f5e737559c83f1cfcd37128adddda70cfce4f316d7f29c129a4315c48f5e3",
+    "src/components/oled/include/oled.h": "d54786eccc7311968a0e1c0c5029057ed6b19093cab9d16016c1c5ffb6c2d68b"
+  }
+}

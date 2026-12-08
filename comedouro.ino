@@ -12,6 +12,7 @@
 #include "src/components/pinos/include/pino.h"
 #include "src/components/servo/include/servo.h"
 #include "src/components/tasks/include/task_http.h"
+#include "src/components/ultrassonico/include/ultrassonico.h"
 
 // Configuração da bancada
 static char wifi_ssid[BUFFER_SSID_SIZE] = "";
@@ -19,31 +20,35 @@ static char wifi_senha[BUFFER_PASSWORD_SIZE] = "";
 static const char FIREBASE_URL[] = "";
 
 // ZERO = leitura bruta sem ração. FATOR = (bruto com carga - ZERO) / gramas.
-static const long ZERO_RESERVATORIO = 0;
-static const float FATOR_RESERVATORIO = 0.0f;
 static const long ZERO_POTE = 0;
 static const float FATOR_POTE = 0.0f;
-static const float LIMITE_POTE_G = 0.0f;
-static const int ANGULO_FECHADO = -1;
-static const int ANGULO_ABERTO = -1;
+static const float LIMITE_POTE_KG = 0.0f;
+static const int SERVO_PARADO_US = 1500;
+static const int SERVO_GIRO_US = 1700;
+static const int ALTURA_RESERVATORIO_CM = 0;
 
-static const int CAPACIDADE_RESERVATORIO_G = 3000;
+static const float LIMITE_POTE_G = LIMITE_POTE_KG * 1000.0f;
+static const int LIMITE_PORCAO_G = 3000;
 static const unsigned long LIMITE_DOSAGEM_MS = 15000;
 static const unsigned long INTERVALO_TELA_MS = 3000;
 static const unsigned long INTERVALO_ENVIO_MS = 30000;
+static const unsigned long INTERVALO_NIVEL_MS = 1000;
 static const int MINUTOS_DIA = 24 * 60;
 
-static Balanca reservatorio;
 static Balanca pote;
 static bool servo_pronto;
 static bool dosando;
+static bool dosagem_manual;
+static bool liberar_racao;
+static bool liberacao_atendida;
 static float peso_inicial_pote;
-static float peso_inicial_reservatorio;
 static int porcao_atual_g;
 static unsigned long inicio_dosagem;
+static int ocupacao_reservatorio = -1;
 
 static uint16_t porcoes[MINUTOS_DIA];
 static QueueHandle_t fila_porcoes;
+static QueueHandle_t fila_liberacao;
 static bool recebeu_porcoes;
 static Preferences memoria;
 static bool memoria_pronta;
@@ -87,7 +92,7 @@ static void receber_porcoes(const char *json){
         int gramas = documento[horario];
 
         if (documento[horario].is<int>() &&
-            gramas > 0 && gramas <= CAPACIDADE_RESERVATORIO_G){
+            gramas > 0 && gramas <= LIMITE_PORCAO_G){
             nova_agenda[minuto] = gramas;
         }
     }
@@ -95,36 +100,64 @@ static void receber_porcoes(const char *json){
     xQueueOverwrite(fila_porcoes, nova_agenda);
 }
 
+static void receber_liberacao(const char *json){
+    JsonDocument documento;
+    if (deserializeJson(documento, json) || !documento.is<bool>()){
+        Serial.println("Comando de liberacao invalido no Firebase.");
+        return;
+    }
+
+    bool liberar = documento.as<bool>();
+    xQueueOverwrite(fila_liberacao, &liberar);
+}
+
 static bool dosagem_configurada(){
-    return servo_pronto && ANGULO_ABERTO >= 0 && ANGULO_ABERTO <= 180 &&
-           ANGULO_ABERTO != ANGULO_FECHADO && LIMITE_POTE_G > 0 &&
-           FATOR_RESERVATORIO != 0.0f && FATOR_POTE != 0.0f && memoria_pronta;
+    return servo_pronto && LIMITE_POTE_G > 0 &&
+           FATOR_POTE != 0.0f;
 }
 
-static bool balancas_com_leitura(unsigned long agora){
-    return balanca_tem_leitura(&pote, agora) && balanca_tem_leitura(&reservatorio, agora);
-}
-
-static void fechar_dosagem(const char *motivo){
-    if (servo_posicionar(ANGULO_FECHADO)){
+static void parar_dosagem(const char *motivo){
+    if (servo_parar()){
         dosando = false;
+        dosagem_manual = false;
         Serial.println(motivo);
     }
 }
 
 static void acompanhar_dosagem(unsigned long agora){
-    if (!balancas_com_leitura(agora)){
-        fechar_dosagem("Dosagem interrompida: falha na balanca.");
-    } else if (pote.gramas - peso_inicial_pote >= porcao_atual_g ||
-               peso_inicial_reservatorio - reservatorio.gramas >= porcao_atual_g){
-        fechar_dosagem("Portilhola fechada: porcao atingida.");
-    } else if (pote.gramas >= LIMITE_POTE_G || agora - inicio_dosagem >= LIMITE_DOSAGEM_MS){
-        fechar_dosagem("Dosagem interrompida: limite de peso ou tempo.");
+    if (!balanca_tem_leitura(&pote, agora)){
+        parar_dosagem("Dosagem interrompida: falha na balanca.");
+    } else if (pote.gramas >= LIMITE_POTE_G){
+        parar_dosagem("Servo parado: limite da tigela atingido.");
+    } else if (dosagem_manual){
+        if (!liberar_racao){
+            parar_dosagem("Liberacao cancelada pelo Firebase.");
+        }
+    } else if (pote.gramas - peso_inicial_pote >= porcao_atual_g){
+        parar_dosagem("Servo parado: porcao atingida.");
+    } else if (agora - inicio_dosagem >= LIMITE_DOSAGEM_MS){
+        parar_dosagem("Dosagem interrompida: limite de tempo.");
+    }
+}
+
+static void verificar_liberacao(unsigned long agora){
+    if (!liberar_racao || liberacao_atendida || !dosagem_configurada() ||
+        !balanca_tem_leitura(&pote, agora)){
+        return;
+    }
+
+    liberacao_atendida = true;
+    if (pote.gramas >= LIMITE_POTE_G){
+        Serial.println("Liberacao ignorada: tigela cheia.");
+    } else if (servo_girar()){
+        dosagem_manual = true;
+        dosando = true;
+        Serial.println("Liberando racao ate o limite da tigela.");
     }
 }
 
 static void verificar_horario(time_t horario, int minuto, unsigned long agora){
-    if (minuto < 0 || !dosagem_configurada() || !balancas_com_leitura(agora)){
+    if (minuto < 0 || !memoria_pronta || !dosagem_configurada() || !balanca_tem_leitura(&pote, agora)){
         return;
     }
 
@@ -142,15 +175,34 @@ static void verificar_horario(time_t horario, int minuto, unsigned long agora){
 
     if (pote.gramas + gramas > LIMITE_POTE_G){
         Serial.println("Porcao pulada: sem espaco no pote.");
-    } else if (reservatorio.gramas < gramas){
-        Serial.println("Porcao pulada: reservatorio sem racao suficiente.");
-    } else if (servo_posicionar(ANGULO_ABERTO)){
+    } else if (servo_girar()){
         peso_inicial_pote = pote.gramas;
-        peso_inicial_reservatorio = reservatorio.gramas;
         porcao_atual_g = gramas;
         inicio_dosagem = millis();
+        dosagem_manual = false;
         dosando = true;
     }
+}
+
+static int calcular_ocupacao(int distancia_cm, int altura_cm){
+    if (distancia_cm < 0 || altura_cm <= 0){
+        return -1;
+    }
+
+    int porcentagem = (altura_cm - distancia_cm) * 100 / altura_cm;
+    return constrain(porcentagem, 0, 100);
+}
+
+static void atualizar_nivel_reservatorio(unsigned long agora){
+    static unsigned long ultima_leitura = -INTERVALO_NIVEL_MS;
+    if (ALTURA_RESERVATORIO_CM <= 0 || agora - ultima_leitura < INTERVALO_NIVEL_MS){
+        return;
+    }
+
+    int distancia;
+    pegar_distancia_cm(&distancia);
+    ocupacao_reservatorio = calcular_ocupacao(distancia, ALTURA_RESERVATORIO_CM);
+    ultima_leitura = agora;
 }
 
 static void mostrar_proxima_porcao(int minuto){
@@ -181,32 +233,21 @@ static void mostrar_proxima_porcao(int minuto){
     escrever_texto_centralizado("programacao", 47, 2);
 }
 
-static void mostrar_reservatorio(unsigned long agora){
-    escrever_texto_centralizado("RACAO DISPONIVEL", 5, 1);
+static void mostrar_reservatorio(){
+    escrever_texto_centralizado("NIVEL DE RACAO", 5, 1);
 
-    if (!balanca_tem_leitura(&reservatorio, agora)){
-        escrever_texto_centralizado("Peso indisponivel", 30, 1);
+    if (ocupacao_reservatorio < 0){
+        escrever_texto_centralizado("--%", 24, 3);
+        escrever_texto_centralizado("Nivel indisponivel", 51, 1);
         return;
     }
 
-    char texto[24];
-    int preenchimento = 0;
-    if (FATOR_RESERVATORIO == 0.0f){
-        snprintf(texto, sizeof(texto), "--/%d kg", CAPACIDADE_RESERVATORIO_G / 1000);
-        escrever_texto_centralizado(texto, 23, 2);
-        escrever_texto_centralizado("-- g", 42, 1);
-    } else {
-        snprintf(texto, sizeof(texto), "%.2f/%d kg",
-                 reservatorio.gramas / 1000.0f, CAPACIDADE_RESERVATORIO_G / 1000);
-        escrever_texto_centralizado(texto, 23, 2);
-
-        snprintf(texto, sizeof(texto), "%.0f g", reservatorio.gramas);
-        escrever_texto_centralizado(texto, 42, 1);
-        float peso_barra = min(reservatorio.gramas, (float)CAPACIDADE_RESERVATORIO_G);
-        preenchimento = peso_barra * 110 / CAPACIDADE_RESERVATORIO_G;
-    }
+    char texto[8];
+    snprintf(texto, sizeof(texto), "%d%%", ocupacao_reservatorio);
+    escrever_texto_centralizado(texto, 24, 3);
 
     desenhar_retangulo(8, 53, 112, 8, false);
+    int preenchimento = ocupacao_reservatorio * 110 / 100;
     if (preenchimento > 0){
         desenhar_retangulo(9, 54, preenchimento, 6, true);
     }
@@ -224,7 +265,7 @@ static void atualizar_oled(int minuto, unsigned long agora){
     desenhar_linha(1, 17, 126, 17);
 
     if (tela_reservatorio){
-        mostrar_reservatorio(agora);
+        mostrar_reservatorio();
     } else {
         mostrar_proxima_porcao(minuto);
     }
@@ -254,12 +295,6 @@ static void mostrar_logs(int minuto, unsigned long agora){
     }
     ultimo_log = agora;
 
-    if (balanca_tem_leitura(&reservatorio, agora)){
-        Serial.printf("Reservatorio (bruto): %ld\n", reservatorio.bruto);
-    } else {
-        Serial.println("Reservatorio: sem leitura do HX711.");
-    }
-
     if (balanca_tem_leitura(&pote, agora)){
         Serial.printf("Pote (bruto): %ld\n", pote.bruto);
     } else {
@@ -275,12 +310,13 @@ static int minuto_local(time_t horario){
     return hora_local.tm_hour * 60 + hora_local.tm_min;
 }
 
-static void publicar_estoque(unsigned long agora){
+static void publicar_peso_tigela(unsigned long agora){
     static unsigned long ultimo_envio = -INTERVALO_ENVIO_MS;
-    if (FATOR_RESERVATORIO != 0.0f && balanca_tem_leitura(&reservatorio, agora) &&
+    if (FATOR_POTE != 0.0f && balanca_tem_leitura(&pote, agora) &&
         agora - ultimo_envio >= INTERVALO_ENVIO_MS){
-        enviar_peso_reservatorio(reservatorio.gramas / 1000.0f);
-        ultimo_envio = agora;
+        if (enviar_peso_tigela(pote.gramas / 1000.0f)){
+            ultimo_envio = agora;
+        }
     }
 }
 
@@ -294,11 +330,14 @@ static void iniciar_firebase(){
     configTzTime("BRT3", "pool.ntp.org", "time.google.com");
 
     fila_porcoes = xQueueCreate(1, sizeof(porcoes));
+    fila_liberacao = xQueueCreate(1, sizeof(bool));
     const char *caminho_porcoes = "/comedouro/porcoes_diarias_g.json";
-    const char *caminho_peso = "/comedouro/racao_reservatorio_kg.json";
+    const char *caminho_peso = "/comdeouro/racao_tigela_kg.json";
+    const char *caminho_liberacao = "/comedouro/liberar_racao.json";
 
-    if (fila_porcoes == nullptr || !http_init(FIREBASE_URL) ||
-        !iniciar_task_http(caminho_porcoes, receber_porcoes, caminho_peso)){
+    if (fila_porcoes == nullptr || fila_liberacao == nullptr || !http_init(FIREBASE_URL) ||
+        !iniciar_task_http(caminho_porcoes, receber_porcoes, caminho_peso,
+                           caminho_liberacao, receber_liberacao)){
         Serial.println("Falha ao iniciar o Firebase.");
     }
 }
@@ -307,13 +346,11 @@ void setup(){
     Serial.begin(115200);
     init_pinos();
 
-    if (ANGULO_FECHADO >= 0 && ANGULO_FECHADO <= 180){
-        servo_pronto = servo_init(PINO_SERVO) && servo_posicionar(ANGULO_FECHADO);
-    }
+    servo_pronto = servo_init(PINO_SERVO, SERVO_PARADO_US, SERVO_GIRO_US);
 
     init_oled();
-    iniciar_balanca(&reservatorio, RESERVATORIO_DT, RESERVATORIO_SCK, ZERO_RESERVATORIO, FATOR_RESERVATORIO);
     iniciar_balanca(&pote, POTE_DT, POTE_SCK, ZERO_POTE, FATOR_POTE);
+    ultrassonico_init(ULTRASSONICO_TRIG, ULTRASSONICO_ECHO);
 
     memoria_pronta = memoria.begin("comedouro", false);
     if (memoria_pronta){
@@ -321,15 +358,23 @@ void setup(){
     }
 
     if (!dosagem_configurada()){
-        Serial.println("Configure as balancas, o limite do pote e os angulos do servo.");
+        Serial.println("Configure a balanca do pote, o limite do pote e os pulsos do servo.");
+    }
+    if (ALTURA_RESERVATORIO_CM <= 0){
+        Serial.println("Configure a altura do reservatorio em centimetros.");
     }
     iniciar_firebase();
 }
 
 void loop(){
     atualizar_balanca(&pote);
-    atualizar_balanca(&reservatorio);
     unsigned long agora = millis();
+
+    if (fila_liberacao != nullptr && xQueueReceive(fila_liberacao, &liberar_racao, 0) == pdTRUE){
+        if (!liberar_racao){
+            liberacao_atendida = false;
+        }
+    }
 
     if (dosando){
         acompanhar_dosagem(agora);
@@ -344,11 +389,15 @@ void loop(){
     time_t horario = time(nullptr);
     int minuto = minuto_local(horario);
 
-    verificar_horario(horario, minuto, agora);
+    verificar_liberacao(agora);
     if (!dosando){
+        verificar_horario(horario, minuto, agora);
+    }
+    if (!dosando){
+        atualizar_nivel_reservatorio(agora);
         atualizar_oled(minuto, agora);
         mostrar_logs(minuto, agora);
-        publicar_estoque(agora);
+        publicar_peso_tigela(agora);
     }
 
     delay(5);

@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "include/ultrassonico.h"
 
 #define ULTRASSONICO_TIMEOUT 30000UL
 typedef struct {
@@ -7,7 +8,7 @@ typedef struct {
 } ultrassonico_t;
 
 ultrassonico_t ultrassonico;
-void pulse(){
+static void pulse(){
     digitalWrite(ultrassonico.pin_trig, LOW);
     delayMicroseconds(2);
     digitalWrite(ultrassonico.pin_trig, HIGH);
@@ -22,8 +23,13 @@ void ultrassonico_init(int pin_trig, int pin_echo){
 }
 void pegar_distancia_cm(int *distancia){
     pulse();
-    unsigned long ms_pulse = pulseIn(ultrassonico.pin_echo, HIGH, ULTRASSONICO_TIMEOUT);
+    unsigned long duracao_us = pulseIn(ultrassonico.pin_echo, HIGH, ULTRASSONICO_TIMEOUT);
 
-    *distancia =  ms_pulse / 58;
+    if (duracao_us == 0){
+        *distancia = -1;
+        return;
+    }
+
+    *distancia = duracao_us / 58;
 }
 

@@ -1,0 +1,235 @@
+{
+  "projeto_wokwi": "https://wokwi.com/projects/482093710811815937",
+  "data": "2026-12-07",
+  "resultado_geral": "Funcionalidades confirmadas, com problemas registrados; parada mecânica real não validada.",
+  "capturas": [
+    {
+      "numero": 1,
+      "cenario": "Conexão inicial sem gateway",
+      "resultado": "observação",
+      "print": "01-inicio-sem-internet.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "e8f74e6a2903f5f2c3059c8d018ce13689a385e969398fecf00f940da9754ff8"
+    },
+    {
+      "numero": 2,
+      "cenario": "Ultrassônico: 20 cm em reservatório de 40 cm -> 50%",
+      "resultado": "confirmado",
+      "print": "02-ultrassonico-50-porcento.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "6e06c7acc387e3ff79926bf6e7acc59a033c579108c9ffbe34ec88af9c1599d3"
+    },
+    {
+      "numero": 3,
+      "cenario": "Ultrassônico: 40 cm -> 0%",
+      "resultado": "confirmado",
+      "print": "03-ultrassonico-vazio.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "0904fc5f67b56441172ab8a5d8b6c272c1e133b77e1fa6164f9a539dbbe9413b"
+    },
+    {
+      "numero": 4,
+      "cenario": "Ultrassônico: 4 cm -> 90%",
+      "resultado": "confirmado",
+      "print": "04-ultrassonico-90-porcento.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "a3735c51ca3650566490da063abd89553dbe9ab8a8c9e08f2dd207a917ddf970"
+    },
+    {
+      "numero": 5,
+      "cenario": "GET true iniciou liberação manual",
+      "resultado": "confirmado",
+      "print": "05-comando-true-servo-acionado.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "ace5ce1dcc8508a4e4badad7256142025be6792f23cfb91684358a32885bd4ee"
+    },
+    {
+      "numero": 6,
+      "cenario": "150 g: giro permaneceu ativo por mais de 16 s simulados",
+      "resultado": "confirmado",
+      "print": "06-tigela-150g-continua-giro.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "47d9df6340ae392213571ee955976ae9a753ae3a4a74653b8c304808938b6fad"
+    },
+    {
+      "numero": 7,
+      "cenario": "300 g: comando de parada pelo limite da tigela",
+      "resultado": "confirmado",
+      "print": "07-tigela-300g-servo-parado.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "f6a8b7ca86d2685cea73bba29b04ec5c08bee6a314eb9ec688d899ef9535bbc1"
+    },
+    {
+      "numero": 8,
+      "cenario": "Peso reduzido a 100 g: comando já atendido não foi repetido",
+      "resultado": "confirmado",
+      "print": "08-peso-baixou-nao-repete-true.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "bbb9caa8b0198b6fa5bb78aeac499b2e4304bacac3d8aeed74ee46fc0881ee92"
+    },
+    {
+      "numero": 9,
+      "cenario": "Agenda vazia: tela Sem programação",
+      "resultado": "confirmado; texto cortado",
+      "print": "09-sem-programacao.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "bbb9caa8b0198b6fa5bb78aeac499b2e4304bacac3d8aeed74ee46fc0881ee92"
+    },
+    {
+      "numero": 10,
+      "cenario": "Eco fora do timeout: nível indisponível",
+      "resultado": "confirmado",
+      "print": "10-ultrassonico-sem-eco-util.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "57b2580138d04fbe0cc6b5d7d79059e53b0174ebb99687f37bc38ea860bd695f"
+    },
+    {
+      "numero": 11,
+      "cenario": "Agenda recebida: 15:42, 50 g, Hoje",
+      "resultado": "confirmado",
+      "print": "11-proxima-porcao-15h42-50g.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "fbf0e44f8b2a9bd3bbf2b8b600e7ebf89fc0f2949c29f5260dafa56da565bbf4"
+    },
+    {
+      "numero": 12,
+      "cenario": "Acionamento agendado em 15:42:00,023",
+      "resultado": "confirmado",
+      "print": "12-horario-programado-servo-acionado.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "2d3e8bc6cec558a70231f888ea3eac2ccbfd538f80d252299557df2bac889fc5"
+    },
+    {
+      "numero": 13,
+      "cenario": "Tigela de 100 para 150 g: porção de 50 g atingida",
+      "resultado": "confirmado",
+      "print": "13-porcao-50g-atingida-servo-parado.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "4f415a77d3ded329370f69be55e9e7b55c91074e9aa3fbb3d27c993b6512bdc1"
+    },
+    {
+      "numero": 14,
+      "cenario": "false recebido pelo firmware rearmou o comando",
+      "resultado": "confirmado",
+      "print": "14-false-recebido-permite-novo-comando.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "4f867e175a680fcb1ff164a9a528acee2ae7929a81f996c3cd6e327bc95e91ff"
+    },
+    {
+      "numero": 15,
+      "cenario": "Novo true acionou uma nova liberação",
+      "resultado": "confirmado",
+      "print": "15-novo-true-aciona-servo.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "f79f1ac2bcdbf12df5129ca1969cc122f1042f1c0ce90a00e4d0b730fe6d1e96"
+    },
+    {
+      "numero": 16,
+      "cenario": "Interrupção das conversões HX711 causou parada",
+      "resultado": "confirmado",
+      "print": "16-falha-balanca-interrompe-servo.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "962ab458f885b18538ea7e8e91b0a2bbef824e18152909e79e076b2a697a5efc"
+    },
+    {
+      "numero": 17,
+      "cenario": "Reinício com o mesmo true permitiu nova liberação",
+      "resultado": "confirmado",
+      "print": "17-reinicio-mesmo-true-libera-novamente.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "47803b440443f68a8a54782ccc4f9f5b7a32a0b1580a499d887158b32038163c"
+    },
+    {
+      "numero": 18,
+      "cenario": "false recebido durante a dosagem cancelou o giro",
+      "resultado": "confirmado",
+      "print": "18-false-cancela-liberacao-em-andamento.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "9406d333a7f1d99f7cc801e995b8a15b77b67ac8994a16572ddd002f725bec22"
+    },
+    {
+      "numero": 19,
+      "cenario": "Tigela cheia bloqueou a liberação manual e a agendada",
+      "resultado": "bloqueios confirmados; houve reset no início desse cenário",
+      "print": "19-tigela-cheia-bloqueia-liberacoes.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "d5accdfab96526a44eef20901370658b4e03b0184f4e9595efc500784503addd"
+    },
+    {
+      "numero": 20,
+      "cenario": "Assert na pilha de rede e reinicialização inesperada",
+      "resultado": "problema detectado",
+      "print": "20-assert-rede-dns-http.png",
+      "dimensoes": [
+        1306,
+        660
+      ],
+      "sha256": "85a8144ecf31af1cb26a60e2e174b4bdf1276194e4e13cfc4b9d0850bd6104b9"
+    }
+  ],
+  "restauracao": {
+    "liberar_racao": false,
+    "porcoes_diarias_g": {
+      "08:00": 75,
+      "18:00": 75
+    }
+  },
+  "firmware_local_alterado_nesta_bateria": false
+}

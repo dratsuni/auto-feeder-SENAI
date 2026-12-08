@@ -1,0 +1,27 @@
+{
+  "operacoes": [
+    {
+      "path": "/comedouro/liberar_racao",
+      "method": "PUT",
+      "status": 200,
+      "value": false
+    },
+    {
+      "path": "/comedouro/porcoes_diarias_g",
+      "method": "PUT",
+      "status": 200,
+      "value": {
+        "08:00": 75,
+        "18:00": 75
+      }
+    }
+  ],
+  "confirmacao": {
+    "liberar_racao": false,
+    "porcoes_diarias_g": {
+      "08:00": 75,
+      "18:00": 75
+    }
+  },
+  "registros_de_peso_de_teste_preservados": true
+}

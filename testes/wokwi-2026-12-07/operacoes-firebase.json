@@ -1,0 +1,49 @@
+[
+  {
+    "time": "2026-12-07T18:58:54.076863+00:00",
+    "path": "/comedouro/liberar_racao",
+    "value": false,
+    "status": 200,
+    "response": "false",
+    "method": "PUT"
+  },
+  {
+    "time": "2026-12-07T19:08:10.828423+00:00",
+    "path": "/comedouro/liberar_racao",
+    "value": true,
+    "status": 200,
+    "response": "true",
+    "method": "PUT"
+  },
+  {
+    "time": "2026-12-07T19:13:56.840080+00:00",
+    "path": "/comedouro/liberar_racao",
+    "value": false,
+    "status": 200,
+    "response": "false",
+    "method": "PUT"
+  },
+  {
+    "time": "2026-12-07T19:20:14.595078+00:00",
+    "path": "/comedouro/porcoes_diarias_g",
+    "value": {
+      "16:19": 50,
+      "16:20": 50,
+      "16:21": 50,
+      "16:22": 50,
+      "16:23": 50,
+      "16:24": 50
+    },
+    "status": 200,
+    "response": "{\"16:19\":50,\"16:20\":50,\"16:21\":50,\"16:22\":50,\"16:23\":50,\"16:24\":50}",
+    "method": "PUT"
+  },
+  {
+    "time": "2026-12-07T19:20:15.199115+00:00",
+    "path": "/comedouro/liberar_racao",
+    "value": true,
+    "status": 200,
+    "response": "true",
+    "method": "PUT"
+  }
+]

@@ -13,8 +13,10 @@
 static TaskHandle_t tarefa_http = nullptr;
 static QueueHandle_t fila_peso = nullptr;
 static String caminho_http;
-static String caminho_reservatorio;
+static String caminho_tigela;
+static String caminho_liberar_racao;
 static void (*processar_json)(const char *json);
+static void (*processar_liberacao)(const char *json);
 
 static void consultar_porcoes(){
     String resposta;
@@ -27,13 +29,24 @@ static void consultar_porcoes(){
     }
 }
 
+static void consultar_liberacao(){
+    String resposta;
+    int status = http_get(caminho_liberar_racao.c_str(), &resposta);
+
+    if (status == 200){
+        processar_liberacao(resposta.c_str());
+    } else {
+        Serial.printf("Falha na leitura da liberacao: %d\n", status);
+    }
+}
+
 static void publicar_peso(float peso_kg){
     char json[48];
     snprintf(json, sizeof(json), "%.3f", peso_kg);
 
-    int status = http_put(caminho_reservatorio.c_str(), json);
+    int status = http_post(caminho_tigela.c_str(), json);
     if (status < 200 || status >= 300){
-        Serial.printf("Falha no envio HTTP: %d\n", status);
+        Serial.printf("Falha no envio do peso da tigela: %d\n", status);
     }
 }
 
@@ -55,6 +68,7 @@ static void task_http(void *){
 
         if (consultar_ao_conectar || decorrido >= intervalo){
             consultar_porcoes();
+            consultar_liberacao();
             ultima_consulta = xTaskGetTickCount();
             consultar_ao_conectar = false;
         }
@@ -67,16 +81,21 @@ static void task_http(void *){
 }
 
 bool iniciar_task_http(const char *caminho, void (*receber_json)(const char *json),
-                      const char *caminho_peso){
+                      const char *caminho_peso, const char *caminho_liberacao,
+                      void (*receber_liberacao)(const char *json)){
     if (tarefa_http != nullptr || receber_json == nullptr ||
         caminho == nullptr || caminho[0] != '/' ||
-        caminho_peso == nullptr || caminho_peso[0] != '/'){
+        caminho_peso == nullptr || caminho_peso[0] != '/' ||
+        caminho_liberacao == nullptr || caminho_liberacao[0] != '/' ||
+        receber_liberacao == nullptr){
         return false;
     }
 
     caminho_http = caminho;
-    caminho_reservatorio = caminho_peso;
+    caminho_tigela = caminho_peso;
+    caminho_liberar_racao = caminho_liberacao;
     processar_json = receber_json;
+    processar_liberacao = receber_liberacao;
     fila_peso = xQueueCreate(1, sizeof(float));
     if (fila_peso == nullptr){
         return false;
@@ -91,7 +110,7 @@ bool iniciar_task_http(const char *caminho, void (*receber_json)(const char *jso
     return true;
 }
 
-bool enviar_peso_reservatorio(float peso_kg){
+bool enviar_peso_tigela(float peso_kg){
     if (fila_peso == nullptr || !isfinite(peso_kg) || peso_kg < 0){
         return false;
     }

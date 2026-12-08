@@ -23,7 +23,7 @@ bool http_init(const char *url_base){
     return true;
 }
 
-static int fazer_requisicao(const char *caminho, const char *json, String *resposta){
+static int fazer_requisicao(const char *metodo, const char *caminho, const char *json, String *resposta){
     if (endereco_base.isEmpty() || caminho == nullptr || caminho[0] != '/'){
         return HTTP_ERRO_ARGUMENTO;
     }
@@ -45,7 +45,7 @@ static int fazer_requisicao(const char *caminho, const char *json, String *respo
     int status;
     if (json != nullptr){
         http.addHeader("Content-Type", "application/json");
-        status = http.PUT(json);
+        status = http.sendRequest(metodo, json);
     } else {
         status = http.GET();
         if (status >= 200 && status < 300){
@@ -68,7 +68,7 @@ int http_get(const char *caminho, String *resposta){
         return HTTP_ERRO_ARGUMENTO;
     }
 
-    return fazer_requisicao(caminho, nullptr, resposta);
+    return fazer_requisicao("GET", caminho, nullptr, resposta);
 }
 
 int http_put(const char *caminho, const char *json){
@@ -76,5 +76,13 @@ int http_put(const char *caminho, const char *json){
         return HTTP_ERRO_ARGUMENTO;
     }
 
-    return fazer_requisicao(caminho, json, nullptr);
+    return fazer_requisicao("PUT", caminho, json, nullptr);
+}
+
+int http_post(const char *caminho, const char *json){
+    if (json == nullptr || json[0] == '\0'){
+        return HTTP_ERRO_ARGUMENTO;
+    }
+
+    return fazer_requisicao("POST", caminho, json, nullptr);
 }

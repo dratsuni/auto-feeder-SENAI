@@ -1,0 +1,22 @@
+{
+  "serial": "ets Jul 29 2019 12:21:46\r\n\r\nrst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\nconfigsip: 0, SPIWP:0xee\r\nclk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00\r\nmode:DIO, clock div:2\r\nload:0x3fff0030,len:1156\r\nload:0x40078000,len:11456\r\nho 0 tail 12 room 4\r\nload:0x40080400,len:2972\r\nentry 0x400805dc\r\nAguardando Firebase.\r\nAguardando relogio.\r\nConectado no WiFi!\r\nPote (bruto): 126\nIP: 10.10.0.2\r\n\r\nassert failed: 0x400fe9d6 <cached disabled>:1278 (<cached disabled>)\r\n\r\n\r\nBacktrace: 0x4008d5e0:0x3ffd7200 0x4008d5a5:0x3ffd7220 0x40093bf5:0x3ffd7240 0x400fe9d6:0x3ffd7380 0x400f70c0:0x3ffd73a0 0x400f7121:0x3ffd73e0 0x400f5c8e:0x3ffd7400 0x400f5d4d:0x3ffd7440 0x400f5dc8:0x3ffd7460 0x400f61d2:0x3ffd7480 0x400f6cc9:0x3ffd74a0 0x400d9c26:0x3ffd74c0 0x400da0b6:0x3ffd7540 0x400da1ae:0x3ffd75c0 0x40184635:0x3ffd75e0 0x400d5b17:0x3ffd7600 0x400d7756:0x3ffd7620 0x400d79d7:0x3ffd7680 0x400d2d35:0x3ffd76a0 0x400d2e5f:0x3ffd7830 0x400d4aca:0x3ffd7850 0x4008e429:0x3ffd78b0\r\n\r\n\r\n\r\n\r\nELF file SHA256: 0325d96ea\r\n\r\nRebooting...\r\nets Jul 29 2019 12:21:46\r\n\r\nrst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\nconfigsip: 0, SPIWP:0xee\r\nclk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00\r\nmode:DIO, clock div:2\r\nload:0x3fff0030,len:1156\r\nload:0x40078000,len:11456\r\nho 0 tail 12 room 4\r\nload:0x40080400,len:2972\r\nentry 0x400805dc\r\nConectado no WiFi!\r\nAguardando Firebase.\r\nAguardando relogio.\r\nPote (bruto): 126\nIP: 10.10.0.2\r\nPote (bruto): 126\nPorcao pulada: sem espaco no pote.\r\nPote (bruto): 126\n",
+  "millis": 13266.693283061531,
+  "state": {
+    "_ZL7dosando": 0,
+    "_ZL14dosagem_manual": 0,
+    "_ZL13liberar_racao": 0,
+    "_ZL18liberacao_atendida": 0
+  },
+  "wifi": {
+    "_state": 2,
+    "_errorMessage": "",
+    "_ssid": "Wokwi-GUEST",
+    "_gatewayType": "public",
+    "_privateGateway": false,
+    "_rxFrames": 32,
+    "_rxBytes": 14166,
+    "_txFrames": 67,
+    "_txBytes": 5571,
+    "probeRequestCount": 0
+  }
+}

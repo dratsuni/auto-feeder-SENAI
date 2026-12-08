@@ -1,0 +1,1 @@
+APROVADO: limite de 15 s da porcao agendada (14.999/15.000 ms), manual sem corte por tempo, cancelamento manual, soma igual ao limite permitida, soma acima bloqueada e horario nao repetido apos bloqueio ou conclusao.
