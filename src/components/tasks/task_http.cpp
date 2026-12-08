@@ -12,6 +12,7 @@
 
 static TaskHandle_t tarefa_http = nullptr;
 static QueueHandle_t fila_peso = nullptr;
+static QueueHandle_t fila_nivel = nullptr;
 static String caminho_http;
 static String caminho_tigela;
 static String caminho_liberar_racao;
@@ -50,6 +51,16 @@ static void publicar_peso(float peso_kg){
     }
 }
 
+static void publicar_nivel(int porcentagem){
+    char json[4];
+    snprintf(json, sizeof(json), "%d", porcentagem);
+
+    int status = http_put("/comedouro/racao_reservatorio_kg.json", json);
+    if (status < 200 || status >= 300){
+        Serial.printf("Falha no envio do nivel: %d\n", status);
+    }
+}
+
 static void task_http(void *){
     const TickType_t intervalo = pdMS_TO_TICKS(TASK_HTTP_INTERVALO_MS);
     const TickType_t espera = pdMS_TO_TICKS(500);
@@ -77,6 +88,11 @@ static void task_http(void *){
         if (xQueueReceive(fila_peso, &peso_kg, espera) == pdTRUE){
             publicar_peso(peso_kg);
         }
+
+        int porcentagem;
+        if (xQueueReceive(fila_nivel, &porcentagem, 0) == pdTRUE){
+            publicar_nivel(porcentagem);
+        }
     }
 }
 
@@ -101,9 +117,18 @@ bool iniciar_task_http(const char *caminho, void (*receber_json)(const char *jso
         return false;
     }
 
-    if (xTaskCreate(task_http, "HTTP", TASK_HTTP_PILHA, nullptr, 1, &tarefa_http) != pdPASS){
+    fila_nivel = xQueueCreate(1, sizeof(int));
+    if (fila_nivel == nullptr){
         vQueueDelete(fila_peso);
         fila_peso = nullptr;
+        return false;
+    }
+
+    if (xTaskCreate(task_http, "HTTP", TASK_HTTP_PILHA, nullptr, 1, &tarefa_http) != pdPASS){
+        vQueueDelete(fila_peso);
+        vQueueDelete(fila_nivel);
+        fila_peso = nullptr;
+        fila_nivel = nullptr;
         return false;
     }
 
@@ -116,4 +141,12 @@ bool enviar_peso_tigela(float peso_kg){
     }
 
     return xQueueOverwrite(fila_peso, &peso_kg) == pdPASS;
+}
+
+bool enviar_nivel_reservatorio(int porcentagem){
+    if (fila_nivel == nullptr || porcentagem < 0 || porcentagem > 100){
+        return false;
+    }
+
+    return xQueueOverwrite(fila_nivel, &porcentagem) == pdPASS;
 }

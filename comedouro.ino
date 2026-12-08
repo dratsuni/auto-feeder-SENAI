@@ -320,6 +320,19 @@ static void publicar_peso_tigela(unsigned long agora){
     }
 }
 
+static void publicar_nivel_reservatorio(unsigned long agora){
+    static unsigned long ultimo_envio = -INTERVALO_ENVIO_MS;
+
+    if (ocupacao_reservatorio < 0 ||
+        agora - ultimo_envio < INTERVALO_ENVIO_MS){
+        return;
+    }
+
+    if (enviar_nivel_reservatorio(ocupacao_reservatorio)){
+        ultimo_envio = agora;
+    }
+}
+
 static void iniciar_firebase(){
     if (wifi_ssid[0] == '\0'){
         Serial.println("Configure o WiFi no inicio do sketch.");
@@ -398,6 +411,7 @@ void loop(){
         atualizar_oled(minuto, agora);
         mostrar_logs(minuto, agora);
         publicar_peso_tigela(agora);
+        publicar_nivel_reservatorio(agora);
     }
 
     delay(5);
