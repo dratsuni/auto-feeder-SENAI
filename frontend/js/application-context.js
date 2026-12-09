@@ -83,7 +83,7 @@ async function connectRealtimeDatabase() {
 
             const capacidade = numberOrNull(window.reservoirCapacityGrams);
             const gramasDoBanco = numberOrNull(
-                data.racaoReservatorioGramas ?? data.reservoirGrams ?? reservoir.gramas ?? reservoir.grams
+                data.racaoReservatorioGramas ?? data.reservoirGrams ?? reservoir.capacidade ?? reservoir.grams
             );
             const reservoirGrams = gramasDoBanco ??
                 (reservoirPercent !== null && capacidade !== null
