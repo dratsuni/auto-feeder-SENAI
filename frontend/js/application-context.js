@@ -1,7 +1,3 @@
-// Snapshot compartilhado dos dados recebidos do Realtime Database.
-// Em /comedouro, o painel espera os campos reservoirPercent, reservoirGrams,
-// bowlGrams, state e lastInteraction (também aceita os nomes em português
-// usados em connectRealtimeDatabase abaixo).
 (function () {
 const applicationContext = {
     connected: false,
@@ -12,10 +8,14 @@ const applicationContext = {
     bowlGrams: null,
     deviceState: null,
     lastInteraction: null,
+    dailyPortions: null,   
+    pausedPortions: null,  
     updatedAt: null
 };
 
 const listeners = new Set();
+
+let databaseApi = null;
 
 function notifyListeners() {
     for (const listener of listeners) listener(applicationContext);
@@ -25,6 +25,23 @@ function numberOrNull(value) {
     if (value === null || value === undefined || value === "") return null;
     const number = Number(value);
     return Number.isFinite(number) ? number : null;
+}
+
+function normalizarPorcoes(valor) {
+    const resultado = {};
+    if (valor && typeof valor === "object") {
+        for (const [horario, gramas] of Object.entries(valor)) {
+            const numero = numberOrNull(gramas);
+            if (/^\d{2}:\d{2}$/.test(horario) && numero !== null) resultado[horario] = numero;
+        }
+    }
+    return resultado;
+}
+
+function mesmoValor(a, b) {
+    if (Object.is(a, b)) return true;
+    return a !== null && b !== null && typeof a === "object" && typeof b === "object" &&
+        JSON.stringify(a) === JSON.stringify(b);
 }
 
 function estadoParaTexto(valor) {
@@ -43,6 +60,18 @@ function subscribeToContext(listener) {
     listeners.add(listener);
     listener(applicationContext);
     return () => listeners.delete(listener);
+}
+
+async function writeToDatabase(caminho, valor) {
+    if (!databaseApi) throw new Error("Realtime Database não conectado");
+    const base = (window.databasePath || "/comedouro").replace(/\/$/, "");
+    await databaseApi.set(databaseApi.ref(databaseApi.database, `${base}/${caminho}`), valor);
+}
+
+async function updateDatabase(valores) {
+    if (!databaseApi) throw new Error("Realtime Database não conectado");
+    const base = (window.databasePath || "/comedouro").replace(/\/$/, "");
+    await databaseApi.update(databaseApi.ref(databaseApi.database, base), valores);
 }
 
 async function connectRealtimeDatabase() {
@@ -65,6 +94,7 @@ async function connectRealtimeDatabase() {
         ]);
         const app = appSdk.initializeApp(firebaseConfig);
         const database = databaseSdk.getDatabase(app);
+        databaseApi = { database, ref: databaseSdk.ref, set: databaseSdk.set, update: databaseSdk.update };
         // Uma assinatura no nó de contexto; sem timer nem leituras repetidas.
         // O atualizador externo pode gravar os campos juntos para emitir uma mudança coerente.
         databaseSdk.onValue(databaseSdk.ref(database, window.databasePath || "/comedouro"), (snapshot) => {
@@ -95,12 +125,13 @@ async function connectRealtimeDatabase() {
                 reservoirGrams,
                 bowlGrams: numberOrNull(data.racaoVasilhaGramas ?? data.bowlGrams ?? bowl.gramas ?? bowl.grams),
                 deviceState: estadoParaTexto(data.estado ?? data.state),
-                lastInteraction: data.ultimaInteracao ?? data.lastInteraction ?? null
+                lastInteraction: data.ultimaInteracao ?? data.lastInteraction ?? null,
+                dailyPortions: normalizarPorcoes(data.porcoes_diarias),
+                pausedPortions: normalizarPorcoes(data.porcoes_pausadas)
             };
             const houveMudanca = !applicationContext.connected || applicationContext.error !== null ||
-                Object.entries(novosValores).some(([chave, valor]) => !Object.is(applicationContext[chave], valor));
+                Object.entries(novosValores).some(([chave, valor]) => !mesmoValor(applicationContext[chave], valor));
 
-            // Ignora snapshots que não mudaram nenhum dado consumido pela interface.
             if (!houveMudanca) return;
 
             applicationContext.connected = true;
@@ -120,5 +151,5 @@ async function connectRealtimeDatabase() {
     }
 }
 
-window.comedouroContext = { applicationContext, subscribeToContext, connectRealtimeDatabase };
+window.comedouroContext = { applicationContext, subscribeToContext, connectRealtimeDatabase, writeToDatabase, updateDatabase };
 })();

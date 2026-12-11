@@ -21,6 +21,18 @@ bool servo_init(int pino, int pulso_parado_us, int pulso_giro_us){
     pulso_giro = pulso_giro_us;
     motor.setPeriodHertz(50);
     motor.attach(pino, SERVO_PULSO_MIN_US, SERVO_PULSO_MAX_US);
+    if (!motor.attached()){
+        Serial.println("Falha ao iniciar o servo.");
+        return false;
+    }
+
+    motor.setTimerWidth(16);
+    if (!motor.attached()){
+        Serial.println("Falha ao configurar o PWM do servo.");
+        return false;
+    }
+
+    Serial.printf("Servo iniciado: GPIO %d, 50 Hz, %d bits.\n", pino, motor.readTimerWidth());
     return servo_parar();
 }
 
@@ -30,6 +42,7 @@ bool servo_girar(){
     }
 
     motor.writeMicroseconds(pulso_giro);
+    Serial.printf("Servo girando: %d us.\n", pulso_giro);
     return true;
 }
 
@@ -39,5 +52,6 @@ bool servo_parar(){
     }
 
     motor.writeMicroseconds(pulso_parado);
+    Serial.printf("Servo parado: %d us.\n", pulso_parado);
     return true;
 }

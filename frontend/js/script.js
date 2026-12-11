@@ -1,10 +1,10 @@
 "use strict";
 
-const { applicationContext, connectRealtimeDatabase, subscribeToContext } = window.comedouroContext;
+const { applicationContext, connectRealtimeDatabase, subscribeToContext, writeToDatabase, updateDatabase } = window.comedouroContext;
 
-const STORAGE_KEY = "comedouro-agendamentos-v1";
 const HORIZON_DAYS = 30;
 const INTERVALO_MINIMO_MS = 30 * 60 * 1000;
+const TEMPO_ABERTURA_MS = 5000; // tempo até liberar_racao voltar para false após "Abrir comporta"
 const diasSemana = [
     ["domingo", "Domingo"], ["segunda", "Segunda-feira"], ["terca", "Terça-feira"],
     ["quarta", "Quarta-feira"], ["quinta", "Quinta-feira"], ["sexta", "Sexta-feira"],
@@ -38,25 +38,47 @@ const adiarRecorrente = document.querySelector("#adiar-recorrente");
 const camposTempoAdiar = document.querySelector("#campos-tempo-adiar");
 const avisoConflitoAdiar = document.querySelector("#aviso-conflito-adiar");
 
-let agendamentos = carregarAgendamentos();
+let agendamentos = []; 
 let idEmEdicao = null;
 let adiamentoAtual = null;
 
-function carregarAgendamentos() {
-    try {
-        const salvos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(salvos) ? salvos : [];
-    } catch {
-        return [];
-    }
+const TODOS_OS_DIAS = diasSemana.map(([chave]) => chave);
+
+function montarAgendamentos(contexto) {
+    const anteriores = new Map(agendamentos.map((item) => [item.id, item]));
+    const lista = [];
+    const adicionar = (porcoes, pausado) => {
+        for (const [horario, quantidade] of Object.entries(porcoes || {})) {
+            const anterior = anteriores.get(horario);
+            lista.push({
+                id: horario,
+                tipo: "semanal",
+                horario,
+                quantidade: Number(quantidade),
+                dias: TODOS_OS_DIAS,
+                data: "",
+                pausado,
+                adiadaAte: anterior?.adiadaAte ?? null,
+                pularOcorrenciaEm: anterior?.pularOcorrenciaEm ?? null
+            });
+        }
+    };
+    adicionar(contexto.dailyPortions, false);
+    adicionar(contexto.pausedPortions, true);
+    return lista;
 }
 
 function salvarAgendamentos() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(agendamentos));
-    } catch {
-        registrarAtividade("Não foi possível salvar os agendamentos neste navegador.");
+    const ativas = {};
+    const pausadas = {};
+    for (const item of agendamentos) {
+        (item.pausado ? pausadas : ativas)[item.horario] = Number(item.quantidade);
     }
+    updateDatabase({ porcoes_diarias: ativas, porcoes_pausadas: pausadas }).catch((erro) => {
+        registrarAtividade(`Não foi possível enviar os agendamentos ao Realtime Database: ${erro.message}`);
+        agendamentos = montarAgendamentos(applicationContext);
+        renderizarAgendamentos();
+    });
 }
 
 function quantidadeTotalDisponivel() {
@@ -104,7 +126,6 @@ function gerarOcorrencias(agendamento, inicio = new Date(), horizonteDias = HORI
 
     const adiada = agendamento.adiadaAte ? new Date(agendamento.adiadaAte) : null;
     if (adiada && adiada > agora && adiada <= limite) {
-        // Substitui a próxima ocorrência regular pelo horário adiado.
         if (ocorrencias.length) ocorrencias.shift();
         ocorrencias.push(adiada);
     }
@@ -500,6 +521,7 @@ function renderizarContexto(contexto) {
             ultimaInteracao.textContent = data.toLocaleString("pt-BR");
         }
     }
+    if (contexto.dailyPortions !== null) agendamentos = montarAgendamentos(contexto);
     renderizarAgendamentos();
 }
 
@@ -602,7 +624,6 @@ function validarNovoAgendamento(novoAgendamento, idEditado) {
             }
         }
 
-        // Também confere a recorrência contra liberações únicas em datas futuras distantes.
         if (novoAgendamento.tipo === "semanal") {
             for (const existente of programados.filter((item) => item.tipo === "unico")) {
                 const dataUnica = dataHoraAgendamento(existente);
@@ -678,13 +699,36 @@ form.addEventListener("submit", (evento) => {
     modal.close();
 });
 
-document.querySelector("#abrir-comporta").addEventListener("click", () => {
-    estadoComedouro.textContent = "Comporta aberta (estado local)";
-    registrarAtividade("Comando local para abrir a comporta; nenhuma comunicação com o ESP32 foi feita.");
+let temporizadorComporta = null;
+
+document.querySelector("#abrir-comporta").addEventListener("click", async () => {
+    try {
+        await writeToDatabase("liberar_racao", true);
+        registrarAtividade(`Comando para abrir a comporta enviado (liberar_racao = true); volta para false em ${TEMPO_ABERTURA_MS / 1000} s.`);
+        clearTimeout(temporizadorComporta);
+        temporizadorComporta = setTimeout(async () => {
+            temporizadorComporta = null;
+            try {
+                await writeToDatabase("liberar_racao", false);
+                registrarAtividade("liberar_racao voltou para false.");
+            } catch (erro) {
+                registrarAtividade(`Não foi possível voltar liberar_racao para false: ${erro.message}`);
+            }
+        }, TEMPO_ABERTURA_MS);
+    } catch (erro) {
+        registrarAtividade(`Não foi possível enviar o comando de abertura: ${erro.message}`);
+    }
 });
-document.querySelector("#fechar-comporta").addEventListener("click", () => {
-    estadoComedouro.textContent = "Comporta fechada (estado local)";
-    registrarAtividade("Comando local para fechar a comporta; nenhuma comunicação com o ESP32 foi feita.");
+document.querySelector("#fechar-comporta").addEventListener("click", async () => {
+    // Fechar manualmente cancela a volta automática para false.
+    clearTimeout(temporizadorComporta);
+    temporizadorComporta = null;
+    try {
+        await writeToDatabase("liberar_racao", false);
+        registrarAtividade("Comando para fechar a comporta enviado (liberar_racao = false).");
+    } catch (erro) {
+        registrarAtividade(`Não foi possível enviar o comando de fechamento: ${erro.message}`);
+    }
 });
 exibirInteracoes.addEventListener("change", () => {
     registroAtividade.hidden = !exibirInteracoes.checked;
