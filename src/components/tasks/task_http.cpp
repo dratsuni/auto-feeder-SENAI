@@ -8,6 +8,7 @@
 #include "../http/include/http.h"
 
 #define TASK_HTTP_INTERVALO_MS 30000
+#define TASK_LIBERACAO_INTERVALO_MS 5000
 #define TASK_HTTP_PILHA 8192
 
 static TaskHandle_t tarefa_http = nullptr;
@@ -41,11 +42,11 @@ static void consultar_liberacao(){
     }
 }
 
-static void publicar_peso(float peso_kg){
+static void publicar_peso(float peso_g){
     char json[48];
-    snprintf(json, sizeof(json), "%.3f", peso_kg);
+    snprintf(json, sizeof(json), "%.3f", peso_g);
 
-    int status = http_post(caminho_tigela.c_str(), json);
+    int status = http_put(caminho_tigela.c_str(), json);
     if (status < 200 || status >= 300){
         Serial.printf("Falha no envio do peso da tigela: %d\n", status);
     }
@@ -55,7 +56,7 @@ static void publicar_nivel(int porcentagem){
     char json[4];
     snprintf(json, sizeof(json), "%d", porcentagem);
 
-    int status = http_put("/comedouro/racao_reservatorio_kg.json", json);
+    int status = http_put("/comedouro/reservatorio/percentual.json", json);
     if (status < 200 || status >= 300){
         Serial.printf("Falha no envio do nivel: %d\n", status);
     }
@@ -63,9 +64,11 @@ static void publicar_nivel(int porcentagem){
 
 static void task_http(void *){
     const TickType_t intervalo = pdMS_TO_TICKS(TASK_HTTP_INTERVALO_MS);
+    const TickType_t intervalo_liberacao = pdMS_TO_TICKS(TASK_LIBERACAO_INTERVALO_MS);
     const TickType_t espera = pdMS_TO_TICKS(500);
 
     TickType_t ultima_consulta = 0;
+    TickType_t ultima_liberacao = 0;
     bool consultar_ao_conectar = true;
 
     while (true){
@@ -75,18 +78,23 @@ static void task_http(void *){
             continue;
         }
 
+        if (consultar_ao_conectar ||
+            xTaskGetTickCount() - ultima_liberacao >= intervalo_liberacao){
+            consultar_liberacao();
+            ultima_liberacao = xTaskGetTickCount();
+        }
+
         TickType_t decorrido = xTaskGetTickCount() - ultima_consulta;
 
         if (consultar_ao_conectar || decorrido >= intervalo){
             consultar_porcoes();
-            consultar_liberacao();
             ultima_consulta = xTaskGetTickCount();
             consultar_ao_conectar = false;
         }
 
-        float peso_kg;
-        if (xQueueReceive(fila_peso, &peso_kg, espera) == pdTRUE){
-            publicar_peso(peso_kg);
+        float peso_g;
+        if (xQueueReceive(fila_peso, &peso_g, espera) == pdTRUE){
+            publicar_peso(peso_g);
         }
 
         int porcentagem;
@@ -135,12 +143,12 @@ bool iniciar_task_http(const char *caminho, void (*receber_json)(const char *jso
     return true;
 }
 
-bool enviar_peso_tigela(float peso_kg){
-    if (fila_peso == nullptr || !isfinite(peso_kg) || peso_kg < 0){
+bool enviar_peso_tigela(float peso_g){
+    if (fila_peso == nullptr || !isfinite(peso_g) || peso_g < 0){
         return false;
     }
 
-    return xQueueOverwrite(fila_peso, &peso_kg) == pdPASS;
+    return xQueueOverwrite(fila_peso, &peso_g) == pdPASS;
 }
 
 bool enviar_nivel_reservatorio(int porcentagem){

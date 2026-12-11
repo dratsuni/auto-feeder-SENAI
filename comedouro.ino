@@ -15,17 +15,17 @@
 #include "src/components/ultrassonico/include/ultrassonico.h"
 
 // Configuração da bancada
-static char wifi_ssid[BUFFER_SSID_SIZE] = "";
-static char wifi_senha[BUFFER_PASSWORD_SIZE] = "";
-static const char FIREBASE_URL[] = "";
+static char wifi_ssid[BUFFER_SSID_SIZE] = "brisa-2786215";
+static char wifi_senha[BUFFER_PASSWORD_SIZE] = "nm6n5tz7";
+static const char FIREBASE_URL[] = "https://comedouro-2174a-default-rtdb.firebaseio.com/";
 
 // ZERO = leitura bruta sem ração. FATOR = (bruto com carga - ZERO) / gramas.
-static const long ZERO_POTE = 0;
-static const float FATOR_POTE = 0.0f;
-static const float LIMITE_POTE_KG = 0.0f;
+static const long ZERO_POTE = -239427;
+static const float FATOR_POTE = -388.0f;
+static const float LIMITE_POTE_KG = 1.0f;
 static const int SERVO_PARADO_US = 1500;
-static const int SERVO_GIRO_US = 1700;
-static const int ALTURA_RESERVATORIO_CM = 0;
+static const int SERVO_GIRO_US = 2000;
+static const int ALTURA_RESERVATORIO_CM = 50;
 
 static const float LIMITE_POTE_G = LIMITE_POTE_KG * 1000.0f;
 static const int LIMITE_PORCAO_G = 3000;
@@ -129,11 +129,9 @@ static void acompanhar_dosagem(unsigned long agora){
         parar_dosagem("Dosagem interrompida: falha na balanca.");
     } else if (pote.gramas >= LIMITE_POTE_G){
         parar_dosagem("Servo parado: limite da tigela atingido.");
-    } else if (dosagem_manual){
-        if (!liberar_racao){
-            parar_dosagem("Liberacao cancelada pelo Firebase.");
-        }
-    } else if (pote.gramas - peso_inicial_pote >= porcao_atual_g){
+    } else if (dosagem_manual && !liberar_racao){
+        parar_dosagem("Liberacao cancelada pelo Firebase.");
+    } else if (!dosagem_manual && pote.gramas - peso_inicial_pote >= porcao_atual_g){
         parar_dosagem("Servo parado: porcao atingida.");
     } else if (agora - inicio_dosagem >= LIMITE_DOSAGEM_MS){
         parar_dosagem("Dosagem interrompida: limite de tempo.");
@@ -150,6 +148,7 @@ static void verificar_liberacao(unsigned long agora){
     if (pote.gramas >= LIMITE_POTE_G){
         Serial.println("Liberacao ignorada: tigela cheia.");
     } else if (servo_girar()){
+        inicio_dosagem = agora;
         dosagem_manual = true;
         dosando = true;
         Serial.println("Liberando racao ate o limite da tigela.");
@@ -297,6 +296,7 @@ static void mostrar_logs(int minuto, unsigned long agora){
 
     if (balanca_tem_leitura(&pote, agora)){
         Serial.printf("Pote (bruto): %ld\n", pote.bruto);
+        Serial.printf("Pote: %.3f kg\n", pote.gramas / 1000.0f);
     } else {
         Serial.println("Pote: sem leitura do HX711.");
     }
@@ -314,7 +314,7 @@ static void publicar_peso_tigela(unsigned long agora){
     static unsigned long ultimo_envio = -INTERVALO_ENVIO_MS;
     if (FATOR_POTE != 0.0f && balanca_tem_leitura(&pote, agora) &&
         agora - ultimo_envio >= INTERVALO_ENVIO_MS){
-        if (enviar_peso_tigela(pote.gramas / 1000.0f)){
+        if (enviar_peso_tigela(pote.gramas)){
             ultimo_envio = agora;
         }
     }
@@ -344,8 +344,8 @@ static void iniciar_firebase(){
 
     fila_porcoes = xQueueCreate(1, sizeof(porcoes));
     fila_liberacao = xQueueCreate(1, sizeof(bool));
-    const char *caminho_porcoes = "/comedouro/porcoes_diarias_g.json";
-    const char *caminho_peso = "/comdeouro/racao_tigela_kg.json";
+    const char *caminho_porcoes = "/comedouro/porcoes_diarias.json";
+    const char *caminho_peso = "/comedouro/vasilha/gramas.json";
     const char *caminho_liberacao = "/comedouro/liberar_racao.json";
 
     if (fila_porcoes == nullptr || fila_liberacao == nullptr || !http_init(FIREBASE_URL) ||
@@ -384,6 +384,9 @@ void loop(){
     unsigned long agora = millis();
 
     if (fila_liberacao != nullptr && xQueueReceive(fila_liberacao, &liberar_racao, 0) == pdTRUE){
+        if (liberar_racao && !liberacao_atendida){
+            Serial.println("Comando recebido: liberar racao.");
+        }
         if (!liberar_racao){
             liberacao_atendida = false;
         }

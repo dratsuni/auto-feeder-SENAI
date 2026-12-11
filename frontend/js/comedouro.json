@@ -1,0 +1,21 @@
+{
+  "comdeouro": {
+    "racao_tigela_kg": {
+      "-P8M-SrQnGtF4XeIpsL5": 0
+    }
+  },
+  "comedouro": {
+    "liberar_racao": false,
+    "porcoes_diarias_g": {
+      "08:00": 75,
+      "18:00": 75
+    },
+    "racao_reservatorio_kg": 10
+  },
+  "testes_wokwi": {
+    "porcoes_diarias_g": {
+      "21:23": 100
+    },
+    "racao_reservatorio_kg": 3
+  }
+}
