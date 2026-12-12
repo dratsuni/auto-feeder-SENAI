@@ -53,20 +53,40 @@
             </div>
 
             <div class="banner-visual">
-                <svg class="banner-illustration" viewBox="0 0 320 250" role="img" aria-labelledby="titulo-ilustracao-comedouro">
+                <svg class="banner-illustration" viewBox="0 0 320 261" role="img" aria-labelledby="titulo-ilustracao-comedouro">
                     <title id="titulo-ilustracao-comedouro">Ilustração de um comedouro automático</title>
-                    <ellipse cx="160" cy="225" rx="91" ry="12" fill="#D9D1DE" />
-                    <path d="M105 42h110l-11 65h-88l-11-65Z" fill="#DDD3E6" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
-                    <rect x="96" y="41" width="128" height="17" rx="7" fill="#604A75" />
-                    <path d="M118 102h84a12 12 0 0 1 12 12v63h-108v-63a12 12 0 0 1 12-12Z" fill="#FFFEFC" stroke="#554463" stroke-width="4" />
-                    <rect x="139" y="120" width="42" height="24" rx="5" fill="#EEE8F3" stroke="#BEB2C9" stroke-width="2" />
-                    <circle cx="160" cy="132" r="4" fill="#C88D5B" />
-                    <path d="M151 177v14h18v-14" fill="#604A75" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
-                    <path d="M104 193h112l-9 22a7 7 0 0 1-7 5h-80a7 7 0 0 1-7-5l-9-22Z" fill="#E8D8C7" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
-                    <path d="M116 194c14 8 74 8 88 0" fill="none" stroke="#C88D5B" stroke-width="5" stroke-linecap="round" />
-                    <circle cx="143" cy="186" r="3" fill="#C88D5B" />
-                    <circle cx="158" cy="182" r="3" fill="#C88D5B" />
-                    <circle cx="174" cy="186" r="3" fill="#C88D5B" />
+                    <defs>
+                        <clipPath id="recorte-reservatorio">
+                            <path d="M105 30h110l-16 110h-78l-16-110Z" />
+                        </clipPath>
+                    </defs>
+                    <ellipse cx="160" cy="234" rx="91" ry="12" fill="#D9D1DE" />
+                    <g id="reservatorio-ilustracao" class="reservoir" tabindex="0" role="img" aria-label="Reservatório: --%">
+                        <path d="M105 30h110l-16 110h-78l-16-110Z" fill="#DDD3E6" />
+                        <g clip-path="url(#recorte-reservatorio)">
+                            <rect id="nivel-ilustracao" class="reservoir-fill" x="90" y="30" width="140" height="110" />
+                        </g>
+                        <path d="M105 30h110l-16 110h-78l-16-110Z" fill="none" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
+                        <rect x="96" y="29" width="128" height="17" rx="7" fill="#604A75" />
+                        <g class="reservoir-tip" aria-hidden="true">
+                            <rect x="100" y="1" width="120" height="24" rx="7" />
+                            <polygon points="152,25 168,25 160,32" />
+                            <text id="dica-reservatorio" x="160" y="17" text-anchor="middle">Reservatório: --%</text>
+                        </g>
+                    </g>
+                    <g transform="translate(0 33)">
+                        <path d="M118 102h84a12 12 0 0 1 12 12v39h-108v-39a12 12 0 0 1 12-12Z" fill="#FFFEFC" stroke="#554463" stroke-width="4" />
+                        <rect x="139" y="115" width="42" height="24" rx="5" fill="#EEE8F3" stroke="#BEB2C9" stroke-width="2" />
+                        <circle cx="160" cy="127" r="4" fill="#C88D5B" />
+                        <g transform="translate(0 -24)">
+                        <path d="M151 177v14h18v-14" fill="#604A75" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M104 193h112l-9 22a7 7 0 0 1-7 5h-80a7 7 0 0 1-7-5l-9-22Z" fill="#E8D8C7" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
+                        <path d="M116 194c14 8 74 8 88 0" fill="none" stroke="#C88D5B" stroke-width="5" stroke-linecap="round" />
+                        <circle cx="143" cy="186" r="3" fill="#C88D5B" />
+                        <circle cx="158" cy="182" r="3" fill="#C88D5B" />
+                        <circle cx="174" cy="186" r="3" fill="#C88D5B" />
+                        </g>
+                    </g>
                 </svg>
             </div>
         </div>

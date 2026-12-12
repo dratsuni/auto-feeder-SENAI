@@ -3,7 +3,7 @@
 const { applicationContext, connectRealtimeDatabase, subscribeToContext, writeToDatabase, updateDatabase } = window.comedouroContext;
 
 const TEMPO_ABERTURA_MS = 5000;
-const BLOQUEIO_COMPORTA_MS = 5000;
+const BLOQUEIO_COMPORTA_MS = 15000;
 const INTERVALO_MINIMO_MS = 30 * 60 * 1000;
 const CHAVE_HISTORICO = "comedouro-historico";
 const LIMITE_HISTORICO = 100;
@@ -32,6 +32,9 @@ const referenciaCapacidade = document.querySelector("#referencia-capacidade");
 const botaoAbrirComporta = document.querySelector("#abrir-comporta");
 const botaoFecharComporta = document.querySelector("#fechar-comporta");
 const botaoLimparHistorico = document.querySelector("#limpar-historico");
+const reservatorioIlustracao = document.querySelector("#reservatorio-ilustracao");
+const nivelIlustracao = document.querySelector("#nivel-ilustracao");
+const dicaReservatorio = document.querySelector("#dica-reservatorio");
 
 let historicoEmMemoria = [];
 let agendamentos = [];
@@ -240,6 +243,16 @@ function renderizarAgendamentos() {
     atualizarContagem();
 }
 
+function atualizarIlustracaoReservatorio(percentual) {
+    const valido = percentual !== null;
+    const proporcao = valido ? Math.min(1, Math.max(0, percentual / 100)) : 0;
+    const texto = valido ? `Reservatório: ${Math.round(percentual)}%` : "Reservatório: --%";
+    nivelIlustracao.style.transform = `scaleY(${proporcao})`;
+    nivelIlustracao.classList.toggle("is-low", valido && percentual < 15);
+    dicaReservatorio.textContent = texto;
+    reservatorioIlustracao.setAttribute("aria-label", texto);
+}
+
 function atualizarStatusCapacidade(percentual) {
     const alerta = document.querySelector("#alerta-racao");
     if (percentual !== null && percentual < 15) {
@@ -421,7 +434,8 @@ function formatarContagem(milisegundos) {
     const segundos = segundosTotais % 60;
     if (dias > 0) return `em ${dias} ${dias === 1 ? "dia" : "dias"}, ${horas} h ${minutos} min`;
     if (horas > 0) return `em ${horas} h ${minutos} min ${segundos} s`;
-    return `em ${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")} minutos`;
+    if (minutos > 0) return `em ${minutos} min ${segundos} s`;
+    return `em ${segundos} s`;
 }
 
 function iniciarFeedbackLiberacao() {
@@ -507,6 +521,7 @@ function renderizarContexto(contexto) {
     referenciaVasilha.textContent = vasilha === null ? "-- g" : `${vasilha} g`;
     referenciaCapacidade.textContent = percentual === null ? "--%" : `${Math.round(percentual)}%`;
     atualizarStatusCapacidade(percentual);
+    atualizarIlustracaoReservatorio(percentual);
 
     if (contexto.dailyPortions !== null || contexto.pausedPortions !== null) {
         horariosRecebidos = true;

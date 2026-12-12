@@ -828,6 +828,57 @@ footer p {
     color-scheme: dark;
 }
 
+.reservoir {
+    cursor: pointer;
+    outline: none;
+}
+
+.reservoir:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 6px;
+}
+
+.reservoir-fill {
+    fill: var(--accent);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+    transition: transform 0.6s ease, fill 0.3s ease;
+}
+
+.reservoir-fill.is-low {
+    fill: var(--danger);
+}
+
+.reservoir-tip {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.reservoir-tip rect,
+.reservoir-tip polygon {
+    fill: var(--text);
+}
+
+.reservoir-tip text {
+    fill: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.reservoir:hover .reservoir-tip,
+.reservoir:focus-visible .reservoir-tip {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reservoir-fill,
+    .reservoir-tip {
+        transition: none;
+    }
+}
+
 .banner-illustration [stroke="#554463"] {
     stroke: var(--illus-stroke);
 }
