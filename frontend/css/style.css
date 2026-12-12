@@ -635,6 +635,17 @@ dialog label {
     color: var(--text);
 }
 
+.cooldown-notice {
+    margin: 0.85rem 0 0;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--primary-dark);
+    background: var(--accent-soft);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
 .console-controls {
     display: flex;
     flex-wrap: wrap;

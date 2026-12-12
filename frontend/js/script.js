@@ -32,6 +32,7 @@ const referenciaCapacidade = document.querySelector("#referencia-capacidade");
 const botaoAbrirComporta = document.querySelector("#abrir-comporta");
 const botaoFecharComporta = document.querySelector("#fechar-comporta");
 const botaoLimparHistorico = document.querySelector("#limpar-historico");
+const avisoCooldown = document.querySelector("#aviso-cooldown");
 const reservatorioIlustracao = document.querySelector("#reservatorio-ilustracao");
 const nivelIlustracao = document.querySelector("#nivel-ilustracao");
 const dicaReservatorio = document.querySelector("#dica-reservatorio");
@@ -43,6 +44,8 @@ let idEmEdicao = null;
 let adiamentoAtual = null;
 let temporizadorComporta = null;
 let temporizadorBloqueioComporta = null;
+let intervaloAvisoCooldown = null;
+let bloqueioAte = 0;
 let liberacaoEmAndamentoAte = 0;
 let temporizadorLiberacao = null;
 let ultimaLiberacaoDetectada = null;
@@ -441,6 +444,7 @@ function formatarContagem(milisegundos) {
 function iniciarFeedbackLiberacao() {
     if (Date.now() < liberacaoEmAndamentoAte) return;
     liberacaoEmAndamentoAte = Date.now() + TEMPO_ABERTURA_MS;
+    bloquearComporta();
     atualizarContagem();
     clearTimeout(temporizadorLiberacao);
     temporizadorLiberacao = setTimeout(() => {
@@ -578,18 +582,36 @@ formAdiar.addEventListener("change", atualizarAvisoAdiamento);
 formAdiar.addEventListener("input", atualizarAvisoAdiamento);
 formAdiar.addEventListener("submit", confirmarAdiamento);
 
+function atualizarAvisoCooldown() {
+    const restante = Math.ceil((bloqueioAte - Date.now()) / 1000);
+    if (restante <= 0) {
+        avisoCooldown.hidden = true;
+        return;
+    }
+    avisoCooldown.textContent = `Comporta em cooldown: aguarde ${restante} s para acionar novamente.`;
+    avisoCooldown.hidden = false;
+}
+
 function bloquearComporta() {
+    bloqueioAte = Math.max(bloqueioAte, Date.now() + BLOQUEIO_COMPORTA_MS);
     botaoAbrirComporta.disabled = true;
     botaoFecharComporta.disabled = true;
     clearTimeout(temporizadorBloqueioComporta);
-    temporizadorBloqueioComporta = setTimeout(liberarComporta, BLOQUEIO_COMPORTA_MS);
+    temporizadorBloqueioComporta = setTimeout(liberarComporta, bloqueioAte - Date.now());
+    clearInterval(intervaloAvisoCooldown);
+    intervaloAvisoCooldown = setInterval(atualizarAvisoCooldown, 250);
+    atualizarAvisoCooldown();
 }
 
 function liberarComporta() {
     clearTimeout(temporizadorBloqueioComporta);
+    clearInterval(intervaloAvisoCooldown);
     temporizadorBloqueioComporta = null;
+    intervaloAvisoCooldown = null;
+    bloqueioAte = 0;
     botaoAbrirComporta.disabled = false;
     botaoFecharComporta.disabled = false;
+    atualizarAvisoCooldown();
 }
 
 botaoAbrirComporta.addEventListener("click", async () => {
