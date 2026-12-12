@@ -3,194 +3,200 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comedouro Automático</title>
+    <title>Comedouro Automático - Painel do Pet</title>
     <link rel="stylesheet" href="./css/style.css">
-
+    <script src="./js/theme.js"></script>
 </head>
 <body>
+
+    
     <header>
-        <h1>Comedouro Automático</h1>
-        <p>Painel de acompanhamento e configuração do dispositivo.</p>
+        <div class="header-inner">
+            <div class="header-brand">
+                <span class="header-logo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" focusable="false">
+                        <path d="M7 14h18l-2 11H9L7 14Z" />
+                        <path d="M10 14V8h12v6" />
+                        <path d="M13 8V5h6v3" />
+                        <path d="M12 19h8" />
+                    </svg>
+                </span>
+                <div class="header-text">
+                    <h1>Comedouro Automático</h1>
+                    <p>Painel de acompanhamento e configuração do dispositivo</p>
+                </div>
+            </div>
+            <label class="theme-toggle" title="Alternar modo escuro">
+                <input type="checkbox" id="alternar-tema" role="switch" aria-label="Modo escuro">
+                <span class="theme-track" aria-hidden="true">
+                    <span class="theme-thumb">
+                        <svg class="icon-sun" viewBox="0 0 24 24" focusable="false">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" focusable="false">
+                            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                        </svg>
+                    </span>
+                </span>
+            </label>
+        </div>
     </header>
 
+    <!-- Banner / Hero -->
+    <section class="banner" aria-label="Destaque">
+        <div class="banner-inner">
+
+            <div class="banner-text">
+                <h2>Monitoramento do comedouro</h2>
+                <p>Acompanhe o status do dispositivo, a capacidade do reservatório e os horários de liberação.</p>
+            </div>
+
+            <div class="banner-visual">
+                <svg class="banner-illustration" viewBox="0 0 320 250" role="img" aria-labelledby="titulo-ilustracao-comedouro">
+                    <title id="titulo-ilustracao-comedouro">Ilustração de um comedouro automático</title>
+                    <ellipse cx="160" cy="225" rx="91" ry="12" fill="#D9D1DE" />
+                    <path d="M105 42h110l-11 65h-88l-11-65Z" fill="#DDD3E6" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
+                    <rect x="96" y="41" width="128" height="17" rx="7" fill="#604A75" />
+                    <path d="M118 102h84a12 12 0 0 1 12 12v63h-108v-63a12 12 0 0 1 12-12Z" fill="#FFFEFC" stroke="#554463" stroke-width="4" />
+                    <rect x="139" y="120" width="42" height="24" rx="5" fill="#EEE8F3" stroke="#BEB2C9" stroke-width="2" />
+                    <circle cx="160" cy="132" r="4" fill="#C88D5B" />
+                    <path d="M151 177v14h18v-14" fill="#604A75" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
+                    <path d="M104 193h112l-9 22a7 7 0 0 1-7 5h-80a7 7 0 0 1-7-5l-9-22Z" fill="#E8D8C7" stroke="#554463" stroke-width="4" stroke-linejoin="round" />
+                    <path d="M116 194c14 8 74 8 88 0" fill="none" stroke="#C88D5B" stroke-width="5" stroke-linecap="round" />
+                    <circle cx="143" cy="186" r="3" fill="#C88D5B" />
+                    <circle cx="158" cy="182" r="3" fill="#C88D5B" />
+                    <circle cx="174" cy="186" r="3" fill="#C88D5B" />
+                </svg>
+            </div>
+        </div>
+    </section>
+
     <main>
-        <section id="painel" aria-labelledby="titulo-painel">
+        <section id="painel-dispositivo" aria-labelledby="titulo-painel">
             <h2 id="titulo-painel">Painel do dispositivo</h2>
+            <div id="painel">
+                <article class="metric-card" aria-labelledby="titulo-status">
+                    <h3 id="titulo-status">Status</h3>
+                    <p class="status-line">
+                        <span id="status-indicador" class="status-dot status-waiting" aria-hidden="true"></span>
+                        <strong id="estado-conexao">Conectando</strong>
+                    </p>
+                    <p>Última atualização: <time id="ultima-atualizacao">--</time></p>
+                </article>
 
-            <article aria-labelledby="titulo-conexao">
-                <h3 id="titulo-conexao">Conexão com o ESP32</h3>
-                <p>Estado: <span id="estado-conexao">Conectando ao Realtime Database…</span></p>
-                <p>Última atualização: <time id="ultima-atualizacao">--</time></p>
-            </article>
+                <article class="metric-card" aria-labelledby="titulo-reservatorio">
+                    <h3 id="titulo-reservatorio">Reservatório</h3>
+                    <p><data id="nivel-reservatorio" value="">--%</data></p>
+                    <p id="alerta-racao" class="capacity-alert" role="alert" hidden>Alerta: Capacidade do reservatório abaixo de 15%</p>
+                </article>
 
-            <article aria-labelledby="titulo-reservatorio">
-                <h3 id="titulo-reservatorio">Ração no reservatório</h3>
-                <p><data id="nivel-reservatorio" value="">--</data> da capacidade</p>
-                <p>Quantidade: <data id="racao-reservatorio" value="">-- g</data></p>
-            </article>
+                <article class="metric-card" aria-labelledby="titulo-vasilha">
+                    <h3 id="titulo-vasilha">Ração da vasilha</h3>
+                    <p><data id="peso-vasilha" value="">-- g</data></p>
+                </article>
+            </div>
 
-            <article aria-labelledby="titulo-vasilha">
-                <h3 id="titulo-vasilha">Ração na vasilha</h3>
-                <p><data id="peso-vasilha" value="">-- g</data></p>
-            </article>
-
-            <article aria-labelledby="titulo-proxima-liberacao">
-                <h3 id="titulo-proxima-liberacao">Próxima liberação</h3>
-                <p id="proxima-liberacao">Nenhuma abertura programada</p>
-            </article>
-
-            <article aria-labelledby="titulo-atividade">
-                <h3 id="titulo-atividade">Atividade do comedouro</h3>
-                <p>Estado: <span id="estado-comedouro">Aguardando dados</span></p>
-                <p>Última interação: <time id="ultima-interacao">--</time></p>
+            <article id="cartao-contagem" aria-labelledby="titulo-contagem">
+                <h3 id="titulo-contagem">Status de liberação da ração</h3>
+                <p id="proxima-liberacao" aria-live="polite">Aguardando horários programados…</p>
             </article>
         </section>
 
-        <section id="controles-manuais" aria-labelledby="titulo-controles">
-            <h2 id="titulo-controles">Ações manuais</h2>
+        
+        <section id="agendamentos" aria-labelledby="titulo-agendamentos">
+            <div class="schedule-titlebar">
+                <h2 id="titulo-agendamentos">Futuras Liberações</h2>
+                <button id="abrir-modal-agendamento" type="button">Adicionar horário</button>
+            </div>
 
             <article>
-                <h3>Comporta</h3>
-                <p>Abrir a comporta libera ração. Os comandos desta página são locais e ainda não são enviados ao ESP32.</p>
-                <button id="abrir-comporta" type="button">Abrir comporta</button>
-                <button id="fechar-comporta" type="button">Fechar comporta</button>
-            </article>
-        </section>
-
-        <section id="agendamentos" aria-labelledby="titulo-agendamentos">
-            <h2 id="titulo-agendamentos">Agendamento de liberações</h2>
-
-            <article aria-labelledby="titulo-lista-agendamentos">
-                <div class="schedule-titlebar">
-                    <h3 id="titulo-lista-agendamentos">Aberturas programadas</h3>
-                    <button id="abrir-modal-agendamento" type="button">Adicionar agendamento</button>
-                </div>
-                <p class="projection-note">A projeção considera o estoque atual e as liberações previstas para os próximos 30 dias.</p>
-                <p id="alerta-racao" class="stock-alert" role="status" aria-live="polite">Aguardando quantidade de ração do Realtime Database.</p>
                 <div class="table-wrap">
-                <table>
-                    <caption>Programação de liberação de ração</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Horário</th>
-                            <th scope="col">Dias ou data</th>
-                            <th scope="col">Quantidade</th>
-                            <th scope="col">Repetição</th>
-                            <th scope="col">Próxima abertura</th>
-                            <th scope="col">Ração suficiente (30 dias)</th>
-                            <th scope="col">Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lista-agendamentos">
-                        <tr><td colspan="7">Nenhuma liberação programada.</td></tr>
-                    </tbody>
-                </table>
+                    <table>
+                        <caption>Futuras Liberações</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Quantidade</th>
+                                <th scope="col">Próxima Data</th>
+                                <th scope="col">Horário</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-agendamentos">
+                            <tr><td colspan="4">Carregando horários…</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </article>
-
-            <dialog id="modal-agendamento" aria-labelledby="titulo-modal-agendamento">
-                <div class="modal-heading">
-                    <h3 id="titulo-modal-agendamento">Adicionar agendamento</h3>
-                    <button id="fechar-modal-agendamento" type="button" aria-label="Fechar">Fechar</button>
-                </div>
-                <p>Ração atual na vasilha: <strong id="referencia-vasilha">Aguardando dados</strong></p>
-                <p>Estoque total atual (reservatório + vasilha): <strong id="referencia-total">Aguardando dados</strong></p>
-                <form id="form-agendamento">
-                    <fieldset>
-                        <legend>Horário e quantidade</legend>
-                        <p>
-                            <label for="horario-liberacao">Horário:</label>
-                            <input type="time" id="horario-liberacao" name="horario" required>
-                        </p>
-                        <p>
-                            <label for="quantidade-racao">Quantidade de ração (g):</label>
-                            <input type="number" id="quantidade-racao" name="quantidade" min="1" step="1" required>
-                        </p>
-                        <p id="saldo-apos-liberacao" class="stock-alert" aria-live="polite">Informe a quantidade para calcular o saldo estimado.</p>
-                    </fieldset>
-
-                    <fieldset>
-                        <legend>Quando liberar</legend>
-                        <p>
-                            <label for="tipo-agendamento">Tipo de agendamento:</label>
-                            <select id="tipo-agendamento" name="tipo">
-                                <option value="semanal">Repetir em dias da semana</option>
-                                <option value="unico">Uma única vez</option>
-                            </select>
-                        </p>
-                        <fieldset id="selecao-dias">
-                            <legend>Dias da semana</legend>
-                            <label><input type="checkbox" name="dias" value="segunda"> Segunda-feira</label>
-                            <label><input type="checkbox" name="dias" value="terca"> Terça-feira</label>
-                            <label><input type="checkbox" name="dias" value="quarta"> Quarta-feira</label>
-                            <label><input type="checkbox" name="dias" value="quinta"> Quinta-feira</label>
-                            <label><input type="checkbox" name="dias" value="sexta"> Sexta-feira</label>
-                            <label><input type="checkbox" name="dias" value="sabado"> Sábado</label>
-                            <label><input type="checkbox" name="dias" value="domingo"> Domingo</label>
-                        </fieldset>
-                        <p id="selecao-data">
-                            <label for="data-liberacao">Data da liberação única:</label>
-                            <input type="date" id="data-liberacao" name="data">
-                        </p>
-                    </fieldset>
-
-                    <button type="submit">Adicionar liberação</button>
-                    <button id="cancelar-agendamento" type="button">Cancelar</button>
-                </form>
-            </dialog>
-
-            <dialog id="modal-adiar" aria-labelledby="titulo-modal-adiar">
-                <div class="modal-heading">
-                    <h3 id="titulo-modal-adiar">Adiar liberação</h3>
-                    <button id="fechar-modal-adiar" type="button" aria-label="Fechar">Fechar</button>
-                </div>
-                <p id="detalhe-liberacao-adiar"></p>
-                <form id="form-adiar">
-                    <fieldset id="adiar-unico">
-                        <legend>Nova data e horário</legend>
-                        <label for="nova-data-hora">Adiar esta liberação para:</label>
-                        <input type="datetime-local" id="nova-data-hora" required>
-                    </fieldset>
-                    <fieldset id="adiar-recorrente" hidden>
-                        <legend>Como deseja adiar?</legend>
-                        <p>
-                            <label><input type="radio" name="modo-adiar" value="tempo" checked> Adiar por um tempo</label>
-                        </p>
-                        <p id="campos-tempo-adiar">
-                            <label for="quantidade-tempo-adiar">Tempo:</label>
-                            <input type="number" id="quantidade-tempo-adiar" min="1" step="1" value="30">
-                            <select id="unidade-tempo-adiar" aria-label="Unidade do tempo">
-                                <option value="minutos">minutos</option>
-                                <option value="horas">horas</option>
-                                <option value="dias">dias</option>
-                            </select>
-                        </p>
-                        <p>
-                            <label><input type="radio" name="modo-adiar" value="proxima"> Adiar para a próxima ocorrência</label>
-                        </p>
-                    </fieldset>
-                    <p id="aviso-conflito-adiar" class="stock-alert" role="status" aria-live="polite"></p>
-                    <button type="submit">Confirmar adiamento</button>
-                    <button id="cancelar-adiar" type="button">Cancelar</button>
-                </form>
-            </dialog>
         </section>
 
-        <section id="historico" aria-labelledby="titulo-historico">
-            <h2 id="titulo-historico">Histórico de atividade</h2>
-            <p>
-                <input type="checkbox" id="exibir-interacoes" name="exibir-interacoes" checked>
-                <label for="exibir-interacoes">Exibir interações detectadas</label>
-            </p>
-            <ol id="registro-atividade" aria-live="polite"></ol>
-            <p id="historico-vazio">Ainda não há atividade registrada.</p>
+        <dialog id="modal-agendamento" aria-labelledby="titulo-modal-agendamento">
+            <h2 id="titulo-modal-agendamento">Adicionar liberação</h2>
+            <p class="modal-note">A liberação ocorre todos os dias, você poderá pausar quando necessário.</p>
+            <p>Ração na vasilha: <strong id="referencia-vasilha">-- g</strong></p>
+            <p>Reservatório: <strong id="referencia-capacidade">--%</strong></p>
+            <form id="form-agendamento">
+                <p>
+                    <label for="horario-liberacao">Horário:</label>
+                    <input type="time" id="horario-liberacao" name="horario" required>
+                </p>
+                <p>
+                    <label for="quantidade-racao">Quantidade (g):</label>
+                    <input type="number" id="quantidade-racao" name="quantidade" min="1" step="1" required>
+                </p>
+
+                <div class="modal-actions">
+                    <button id="cancelar-agendamento" type="button" class="button-secondary">Cancelar</button>
+                    <button type="submit" id="salvar-agendamento">Adicionar</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="modal-adiar" aria-labelledby="titulo-modal-adiar">
+            <h2 id="titulo-modal-adiar">Adiar liberação</h2>
+            <p id="detalhe-liberacao-adiar"></p>
+            <form id="form-adiar">
+                <fieldset>
+                    <legend>Como deseja adiar?</legend>
+                    <p><label><input type="radio" name="modo-adiar" value="tempo" checked> Adiar por um tempo</label></p>
+                    <p id="campos-tempo-adiar">
+                        <label for="quantidade-tempo-adiar">Tempo:</label>
+                        <input type="number" id="quantidade-tempo-adiar" min="1" step="1" value="30">
+                        <select id="unidade-tempo-adiar" aria-label="Unidade do tempo">
+                            <option value="minutos">minutos</option>
+                            <option value="horas">horas</option>
+                            <option value="dias">dias</option>
+                        </select>
+                    </p>
+                    <p><label><input type="radio" name="modo-adiar" value="proxima"> Adiar para a próxima ocorrência</label></p>
+                </fieldset>
+                <p id="aviso-conflito-adiar" class="stock-alert" role="status" aria-live="polite"></p>
+                <div class="modal-actions">
+                    <button id="cancelar-adiar" type="button" class="button-secondary">Cancelar</button>
+                    <button type="submit">Confirmar adiamento</button>
+                </div>
+            </form>
+        </dialog>
+
+        <section id="console" aria-labelledby="titulo-console">
+            <article>
+                <h2 id="titulo-console">Ações do Comedouro</h2>
+                <div class="console-controls">
+                    <button id="abrir-comporta" type="button">Abrir comporta</button>
+                    <button id="fechar-comporta" type="button" class="button-secondary">Fechar comporta</button>
+                </div>
+                <h3>Histórico de atividades</h3>
+                <ol id="registro-atividade" aria-live="polite"></ol>
+                <p id="historico-vazio">Nenhuma atividade registrada.</p>
+            </article>
         </section>
     </main>
 
     <footer>
-        <p>Comedouro Automático</p>
+        <p>Comedouro Automático · Aryadne S. Campos, Matheus Jefferson, Gabriel Magalhães, Pedro S. Campos</p>
     </footer>
-        <script src="firebase-config.js" defer></script>
+
+    <script src="./js/firebase-config.js" defer></script>
     <script src="./js/application-context.js" defer></script>
     <script src="./js/script.js" defer></script>
 </body>

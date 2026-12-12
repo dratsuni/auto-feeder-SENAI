@@ -7,6 +7,7 @@ const applicationContext = {
     reservoirGrams: null,
     bowlGrams: null,
     deviceState: null,
+    dispensing: false,
     lastInteraction: null,
     dailyPortions: null,   
     pausedPortions: null,  
@@ -25,6 +26,10 @@ function numberOrNull(value) {
     if (value === null || value === undefined || value === "") return null;
     const number = Number(value);
     return Number.isFinite(number) ? number : null;
+}
+
+function booleanValue(value) {
+    return value === true || value === 1 || value === "1" || String(value).toLowerCase() === "true";
 }
 
 function normalizarPorcoes(valor) {
@@ -125,6 +130,7 @@ async function connectRealtimeDatabase() {
                 reservoirGrams,
                 bowlGrams: numberOrNull(data.racaoVasilhaGramas ?? data.bowlGrams ?? bowl.gramas ?? bowl.grams),
                 deviceState: estadoParaTexto(data.estado ?? data.state),
+                dispensing: booleanValue(data.liberar_racao),
                 lastInteraction: data.ultimaInteracao ?? data.lastInteraction ?? null,
                 dailyPortions: normalizarPorcoes(data.porcoes_diarias),
                 pausedPortions: normalizarPorcoes(data.porcoes_pausadas)
