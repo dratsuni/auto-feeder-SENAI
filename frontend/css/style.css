@@ -615,7 +615,6 @@ dialog label {
 }
 
 @media (max-width: 480px) {
-    .modal-info,
     .modal-fields {
         grid-template-columns: 1fr;
     }
@@ -953,5 +952,337 @@ footer p {
 
     #painel {
         gap: 0.9rem;
+    }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 640px) {
+    .table-wrap {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    #agendamentos article {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    #agendamentos article:hover {
+        transform: none;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+        width: 100%;
+    }
+
+    caption,
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    tbody tr {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 0.85rem;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+    }
+
+    tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 1rem;
+        text-align: right;
+    }
+
+    tr:last-child td {
+        border-bottom: 1px solid var(--row-border);
+    }
+
+    tbody tr td:last-child {
+        border-bottom: 0;
+    }
+
+    td[data-rotulo]::before {
+        content: attr(data-rotulo);
+        flex: 0 0 auto;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+        text-align: left;
+    }
+
+    td[data-rotulo="Horário"] {
+        order: -1;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    td[colspan] {
+        display: block;
+        border-bottom: 0;
+        text-align: left;
+    }
+
+    .cell-value {
+        min-width: 0;
+    }
+
+    .table-actions .cell-value {
+        display: flex;
+        gap: 0.35rem;
+    }
+
+    .table-actions {
+        white-space: normal;
+        align-items: center;
+    }
+
+    .icon-button {
+        width: 2.6rem;
+        height: 2.6rem;
+        margin-right: 0;
+    }
+
+    .linha-pausada td {
+        background: transparent;
+    }
+
+    .linha-pausada {
+        background: var(--paused-bg);
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 0.6rem 1rem;
+    }
+
+    .header-inner {
+        gap: 0.75rem;
+    }
+
+    .header-brand {
+        min-width: 0;
+        gap: 0.65rem;
+    }
+
+    .header-logo {
+        width: 2.3rem;
+        height: 2.3rem;
+        flex: 0 0 auto;
+        border-radius: 0.6rem;
+    }
+
+    .header-logo svg {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+
+    .header-text {
+        min-width: 0;
+    }
+
+    .header-brand {
+        flex: 1 1 auto;
+    }
+
+    .header-text h1 {
+        overflow: hidden;
+        font-size: 1.1rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .header-text p {
+        margin-top: 0.05rem;
+        overflow: hidden;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .banner {
+        min-height: 0;
+    }
+
+    .banner-inner {
+        width: calc(100% - 2rem);
+        padding: 1.25rem 0;
+        gap: 0.75rem;
+    }
+
+    .banner-text h2 {
+        font-size: 1.4rem;
+    }
+
+    .banner-text p {
+        font-size: 0.95rem;
+    }
+
+    .banner-illustration {
+        width: min(100%, 190px);
+    }
+
+    main {
+        width: calc(100% - 2rem);
+        margin: 1.25rem auto 2rem;
+    }
+
+    section {
+        margin-bottom: 1.75rem;
+    }
+
+    section > h2,
+    .schedule-titlebar h2 {
+        font-size: 1.2rem;
+    }
+
+    #painel {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    #painel article:first-child {
+        grid-column: 1 / -1;
+    }
+
+    article {
+        padding: 1rem;
+    }
+
+    .metric-card data {
+        font-size: 1.5rem;
+    }
+
+    #cartao-contagem {
+        margin-top: 1rem;
+        padding: 1.1rem 1rem;
+    }
+
+    .schedule-titlebar {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .schedule-titlebar button {
+        margin: 0;
+        padding: 0.6rem 0.85rem;
+        font-size: 0.92rem;
+        white-space: nowrap;
+    }
+
+    #console article {
+        padding: 1rem;
+    }
+
+    .console-controls button {
+        flex: 1 1 0;
+        margin: 0;
+    }
+
+    dialog {
+        padding: 1.25rem;
+    }
+
+    dialog input,
+    dialog select {
+        font-size: 16px;
+    }
+
+    #modal-agendamento {
+        padding: 0;
+    }
+
+    #modal-agendamento .modal-header,
+    .modal-info,
+    #form-agendamento {
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+    }
+
+    .modal-actions button {
+        flex: 1 1 0;
+        margin: 0;
+    }
+
+    footer {
+        padding: 1rem;
+        font-size: 0.85rem;
+    }
+}
+
+#modal-adiar fieldset {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+#modal-adiar legend {
+    padding: 0 0.4rem;
+    font-weight: 600;
+}
+
+#campos-tempo-adiar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#campos-tempo-adiar label {
+    flex: 0 0 100%;
+}
+
+#campos-tempo-adiar input,
+#campos-tempo-adiar select {
+    flex: 1 1 6rem;
+    max-width: none;
+}
+
+#modal-adiar .modal-actions {
+    margin-top: 1rem;
+}
+
+@media (max-width: 360px) {
+    .header-text h1 {
+        font-size: 1rem;
+    }
+
+    .theme-track {
+        width: 3rem;
+    }
+
+    .theme-toggle input:checked + .theme-track .theme-thumb {
+        transform: translateX(1.2rem);
     }
 }

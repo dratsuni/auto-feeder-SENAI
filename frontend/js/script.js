@@ -30,7 +30,6 @@ const historicoVazio = document.querySelector("#historico-vazio");
 const referenciaVasilha = document.querySelector("#referencia-vasilha");
 const referenciaCapacidade = document.querySelector("#referencia-capacidade");
 const botaoAbrirComporta = document.querySelector("#abrir-comporta");
-const botaoFecharComporta = document.querySelector("#fechar-comporta");
 const botaoLimparHistorico = document.querySelector("#limpar-historico");
 const avisoCooldown = document.querySelector("#aviso-cooldown");
 const reservatorioIlustracao = document.querySelector("#reservatorio-ilustracao");
@@ -89,9 +88,21 @@ function salvarAgendamentos() {
     });
 }
 
-function criarCelula(texto) {
+function formatarGramas(valor) {
+    return `${Math.round(Number(valor))} g`;
+}
+
+function criarCelula(texto, rotulo = null) {
     const celula = document.createElement("td");
-    celula.textContent = texto;
+    if (!rotulo) {
+        celula.textContent = texto;
+        return celula;
+    }
+    celula.dataset.rotulo = rotulo;
+    const valor = document.createElement("div");
+    valor.className = "cell-value";
+    valor.textContent = texto;
+    celula.append(valor);
     return celula;
 }
 
@@ -220,34 +231,38 @@ function renderizarAgendamentos() {
             data ? data.toLocaleDateString("pt-BR") : "--";
 
         linha.append(
-            criarCelula(`${agendamento.quantidade} g`),
-            criarCelula(proximaData),
-            criarCelula(agendamento.horario)
+            criarCelula(formatarGramas(agendamento.quantidade), "Quantidade"),
+            criarCelula(proximaData, "Próxima data"),
+            criarCelula(agendamento.horario, "Horário")
         );
 
         const acoes = document.createElement("td");
         acoes.className = "table-actions";
-        acoes.append(criarBotaoIcone("editar", `Editar liberação das ${agendamento.horario}`, () => abrirModal(agendamento)));
-        acoes.append(criarBotaoIcone(
+        acoes.dataset.rotulo = "Ações";
+        const grupoAcoes = document.createElement("div");
+        grupoAcoes.className = "cell-value";
+        grupoAcoes.append(criarBotaoIcone("editar", `Editar liberação das ${agendamento.horario}`, () => abrirModal(agendamento)));
+        grupoAcoes.append(criarBotaoIcone(
             agendamento.pausado ? "retomar" : "pausar",
             agendamento.pausado ? `Retomar liberação das ${agendamento.horario}` : `Pausar liberação das ${agendamento.horario}`,
             () => alternarPausa(agendamento)
         ));
-        acoes.append(criarBotaoIcone("remover", `Remover liberação das ${agendamento.horario}`, () => removerAgendamento(agendamento)));
+        grupoAcoes.append(criarBotaoIcone("remover", `Remover liberação das ${agendamento.horario}`, () => removerAgendamento(agendamento)));
+        acoes.append(grupoAcoes);
         linha.append(acoes);
 
         if (!agendamento.pausado && data && applicationContext.bowlGrams !== null &&
-            applicationContext.bowlGrams >= Number(agendamento.quantidade)) {
+            Math.round(applicationContext.bowlGrams) >= Math.round(Number(agendamento.quantidade))) {
             const proximaDataCell = linha.cells[1];
             const aviso = document.createElement("small");
             aviso.className = "bowl-ready";
-            aviso.textContent = `Já há ${applicationContext.bowlGrams} g na vasilha.`;
+            aviso.textContent = `Já há ${formatarGramas(applicationContext.bowlGrams)} na vasilha.`;
             const adiar = document.createElement("button");
             adiar.type = "button";
             adiar.className = "button-defer";
             adiar.textContent = "Adiar";
             adiar.addEventListener("click", () => abrirModalAdiar(agendamento, data));
-            proximaDataCell.append(document.createElement("br"), aviso, document.createElement("br"), adiar);
+            proximaDataCell.querySelector(".cell-value").append(document.createElement("br"), aviso, document.createElement("br"), adiar);
         }
         listaAgendamentos.append(linha);
     }
@@ -532,9 +547,9 @@ function renderizarContexto(contexto) {
     nivel.textContent = percentual === null ? "--%" : `${Math.round(percentual)}%`;
     nivel.value = percentual ?? "";
     const vasilha = contexto.bowlGrams;
-    document.querySelector("#peso-vasilha").textContent = vasilha === null ? "-- g" : `${vasilha} g`;
-    document.querySelector("#peso-vasilha").value = vasilha ?? "";
-    referenciaVasilha.textContent = vasilha === null ? "-- g" : `${vasilha} g`;
+    document.querySelector("#peso-vasilha").textContent = vasilha === null ? "-- g" : formatarGramas(vasilha);
+    document.querySelector("#peso-vasilha").value = vasilha === null ? "" : Math.round(vasilha);
+    referenciaVasilha.textContent = vasilha === null ? "-- g" : formatarGramas(vasilha);
     referenciaCapacidade.textContent = percentual === null ? "--%" : `${Math.round(percentual)}%`;
     atualizarStatusCapacidade(percentual);
     atualizarIlustracaoReservatorio(percentual);
@@ -582,7 +597,7 @@ form.addEventListener("submit", (evento) => {
     agendamentos.push(novo);
     salvarAgendamentos();
     renderizarAgendamentos();
-    registrarAtividade(`Liberação diária das ${horario} ${anterior ? "atualizada" : "adicionada"} (${quantidade} g).`);
+    registrarAtividade(`Liberação diária das ${horario} ${anterior ? "atualizada" : "adicionada"} (${formatarGramas(quantidade)}).`);
     modal.close();
 });
 
@@ -607,7 +622,6 @@ function atualizarAvisoCooldown() {
 function bloquearComporta() {
     bloqueioAte = Math.max(bloqueioAte, Date.now() + BLOQUEIO_COMPORTA_MS);
     botaoAbrirComporta.disabled = true;
-    botaoFecharComporta.disabled = true;
     clearTimeout(temporizadorBloqueioComporta);
     temporizadorBloqueioComporta = setTimeout(liberarComporta, bloqueioAte - Date.now());
     clearInterval(intervaloAvisoCooldown);
@@ -622,7 +636,6 @@ function liberarComporta() {
     intervaloAvisoCooldown = null;
     bloqueioAte = 0;
     botaoAbrirComporta.disabled = false;
-    botaoFecharComporta.disabled = false;
     atualizarAvisoCooldown();
 }
 
@@ -646,24 +659,6 @@ botaoAbrirComporta.addEventListener("click", async () => {
     } catch (erro) {
         liberarComporta();
         registrarAtividade(`Não foi possível enviar o comando de abertura: ${erro.message}`);
-    }
-});
-
-botaoFecharComporta.addEventListener("click", async () => {
-    if (botaoFecharComporta.disabled) return;
-    bloquearComporta();
-    clearTimeout(temporizadorComporta);
-    clearTimeout(temporizadorLiberacao);
-    temporizadorComporta = null;
-    temporizadorLiberacao = null;
-    liberacaoEmAndamentoAte = 0;
-    try {
-        await writeToDatabase("liberar_racao", false);
-        registrarAtividade("Comando para fechar a comporta enviado.");
-        atualizarContagem();
-    } catch (erro) {
-        liberarComporta();
-        registrarAtividade(`Não foi possível enviar o comando de fechamento: ${erro.message}`);
     }
 });
 
