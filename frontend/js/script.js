@@ -45,6 +45,7 @@ let adiamentoAtual = null;
 let temporizadorComporta = null;
 let temporizadorBloqueioComporta = null;
 let intervaloAvisoCooldown = null;
+let assinaturaTabela = null;
 let bloqueioAte = 0;
 let liberacaoEmAndamentoAte = 0;
 let temporizadorLiberacao = null;
@@ -178,7 +179,14 @@ function validarIntervalo(horario, idIgnorado = null) {
     return null;
 }
 
+function calcularAssinaturaTabela() {
+    return agendamentos
+        .map((item) => `${item.id}|${item.pausado}|${proximaOcorrencia(item)?.getTime() ?? ""}`)
+        .join(";");
+}
+
 function renderizarAgendamentos() {
+    assinaturaTabela = calcularAssinaturaTabela();
     listaAgendamentos.replaceChildren();
     if (!horariosRecebidos) {
         const linha = document.createElement("tr");
@@ -465,6 +473,10 @@ function obterProximaLiberacao(agora = new Date()) {
 }
 
 function atualizarContagem() {
+    if (horariosRecebidos && calcularAssinaturaTabela() !== assinaturaTabela) {
+        renderizarAgendamentos();
+        return;
+    }
     const agora = new Date();
     if (Date.now() < liberacaoEmAndamentoAte) {
         const segundos = Math.max(0, Math.ceil((liberacaoEmAndamentoAte - Date.now()) / 1000));
