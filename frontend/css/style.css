@@ -641,6 +641,23 @@ dialog label {
     gap: 0.5rem;
 }
 
+.history-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.75rem 0 0.75rem;
+}
+
+#console .history-titlebar h3 {
+    margin: 0;
+}
+
+.history-titlebar button {
+    margin: 0;
+}
+
 #registro-atividade {
     max-height: 18rem;
     overflow-y: auto;

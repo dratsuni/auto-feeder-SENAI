@@ -8,5 +8,4 @@ window.firebaseConfig = {
   appId: "1:169553377447:web:721db15c729e90e22b4382"
 };
 
-// Valor meramente para teste
 window.reservoirCapacityGrams = 5000;

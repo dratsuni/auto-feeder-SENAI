@@ -5,6 +5,8 @@ const { applicationContext, connectRealtimeDatabase, subscribeToContext, writeTo
 const TEMPO_ABERTURA_MS = 5000;
 const BLOQUEIO_COMPORTA_MS = 5000;
 const INTERVALO_MINIMO_MS = 30 * 60 * 1000;
+const CHAVE_HISTORICO = "comedouro-historico";
+const LIMITE_HISTORICO = 100;
 const diasSemana = [
     ["domingo", "Domingo"], ["segunda", "Segunda-feira"], ["terca", "Terça-feira"],
     ["quarta", "Quarta-feira"], ["quinta", "Quinta-feira"], ["sexta", "Sexta-feira"],
@@ -29,7 +31,9 @@ const referenciaVasilha = document.querySelector("#referencia-vasilha");
 const referenciaCapacidade = document.querySelector("#referencia-capacidade");
 const botaoAbrirComporta = document.querySelector("#abrir-comporta");
 const botaoFecharComporta = document.querySelector("#fechar-comporta");
+const botaoLimparHistorico = document.querySelector("#limpar-historico");
 
+let historicoEmMemoria = [];
 let agendamentos = [];
 let horariosRecebidos = false;
 let idEmEdicao = null;
@@ -369,12 +373,44 @@ function confirmarAdiamento(evento) {
     modalAdiar.close();
 }
 
-function registrarAtividade(mensagem) {
-    const horario = new Date().toLocaleString("pt-BR");
-    const item = document.createElement("li");
-    item.textContent = `${horario} - ${mensagem}`;
-    registroAtividade.prepend(item);
-    historicoVazio.hidden = true;
+function lerHistorico() {
+    try {
+        const lista = JSON.parse(localStorage.getItem(CHAVE_HISTORICO) || "[]");
+        if (!Array.isArray(lista)) return [];
+        return lista.filter((entrada) => entrada && Number.isFinite(entrada.timestamp) && typeof entrada.mensagem === "string");
+    } catch (erro) {
+        return historicoEmMemoria;
+    }
+}
+
+function salvarHistorico(lista) {
+    historicoEmMemoria = lista.slice(-LIMITE_HISTORICO);
+    try {
+        localStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historicoEmMemoria));
+    } catch (erro) {}
+}
+
+function renderizarHistorico() {
+    const lista = lerHistorico();
+    registroAtividade.replaceChildren();
+    for (const entrada of [...lista].reverse()) {
+        const item = document.createElement("li");
+        item.textContent = `${new Date(entrada.timestamp).toLocaleString("pt-BR")} - ${entrada.mensagem}`;
+        registroAtividade.append(item);
+    }
+    historicoVazio.hidden = lista.length > 0;
+    botaoLimparHistorico.disabled = lista.length === 0;
+}
+
+function registrarAtividade(mensagem, ocorrencia = null) {
+    const timestamp = ocorrencia ? ocorrencia.getTime() : Date.now();
+    const id = ocorrencia ? `${timestamp}_auto` : null;
+    const lista = lerHistorico();
+    if (id && lista.some((entrada) => entrada.id === id)) return;
+    lista.push(id ? { id, timestamp, mensagem } : { timestamp, mensagem });
+    lista.sort((a, b) => a.timestamp - b.timestamp);
+    salvarHistorico(lista);
+    renderizarHistorico();
 }
 
 function formatarContagem(milisegundos) {
@@ -432,7 +468,7 @@ function atualizarContagem() {
     const chaveEvento = `${proxima.item.id}-${proxima.data.toISOString()}`;
     if (restante <= 1000 && chaveEvento !== ultimaChaveProcessada) {
         ultimaChaveProcessada = chaveEvento;
-        registrarAtividade(`Efetuando liberação das ${proxima.item.horario}; aguardando 5 segundos.`);
+        registrarAtividade(`Efetuando liberação das ${proxima.item.horario}; aguardando 5 segundos.`, proxima.data);
         iniciarFeedbackLiberacao();
         return;
     }
@@ -584,6 +620,17 @@ botaoFecharComporta.addEventListener("click", async () => {
 
 atualizarStatusCapacidade(applicationContext.reservoirPercent);
 renderizarAgendamentos();
+botaoLimparHistorico.addEventListener("click", () => {
+    if (!confirm("Limpar todo o histórico de atividades?")) return;
+    salvarHistorico([]);
+    renderizarHistorico();
+});
+
+window.addEventListener("storage", (evento) => {
+    if (evento.key === CHAVE_HISTORICO || evento.key === null) renderizarHistorico();
+});
+
+renderizarHistorico();
 subscribeToContext(renderizarContexto);
 connectRealtimeDatabase();
 setInterval(atualizarContagem, 1000);

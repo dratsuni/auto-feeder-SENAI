@@ -100,8 +100,7 @@ async function connectRealtimeDatabase() {
         const app = appSdk.initializeApp(firebaseConfig);
         const database = databaseSdk.getDatabase(app);
         databaseApi = { database, ref: databaseSdk.ref, set: databaseSdk.set, update: databaseSdk.update };
-        // Uma assinatura no nó de contexto; sem timer nem leituras repetidas.
-        // O atualizador externo pode gravar os campos juntos para emitir uma mudança coerente.
+
         databaseSdk.onValue(databaseSdk.ref(database, window.databasePath || "/comedouro"), (snapshot) => {
             const data = snapshot.val() || {};
             
