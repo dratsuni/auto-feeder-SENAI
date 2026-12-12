@@ -131,19 +131,33 @@
         </section>
 
         <dialog id="modal-agendamento" aria-labelledby="titulo-modal-agendamento">
-            <h2 id="titulo-modal-agendamento">Adicionar liberação</h2>
-            <p class="modal-note">A liberação ocorre todos os dias, você poderá pausar quando necessário.</p>
-            <p>Ração na vasilha: <strong id="referencia-vasilha">-- g</strong></p>
-            <p>Reservatório: <strong id="referencia-capacidade">--%</strong></p>
+            <div class="modal-header">
+                <h2 id="titulo-modal-agendamento">Adicionar liberação</h2>
+                <p class="modal-note">A liberação ocorre todos os dias, você poderá pausar quando necessário.</p>
+            </div>
+
+            <div class="modal-info">
+                <div class="modal-info-item">
+                    <span class="modal-info-label">Ração na vasilha</span>
+                    <strong id="referencia-vasilha">-- g</strong>
+                </div>
+                <div class="modal-info-item">
+                    <span class="modal-info-label">Reservatório</span>
+                    <strong id="referencia-capacidade">--%</strong>
+                </div>
+            </div>
+
             <form id="form-agendamento">
-                <p>
-                    <label for="horario-liberacao">Horário:</label>
-                    <input type="time" id="horario-liberacao" name="horario" required>
-                </p>
-                <p>
-                    <label for="quantidade-racao">Quantidade (g):</label>
-                    <input type="number" id="quantidade-racao" name="quantidade" min="1" step="1" required>
-                </p>
+                <div class="modal-fields">
+                    <div class="field">
+                        <label for="horario-liberacao">Horário</label>
+                        <input type="time" id="horario-liberacao" name="horario" required>
+                    </div>
+                    <div class="field">
+                        <label for="quantidade-racao">Quantidade (g)</label>
+                        <input type="number" id="quantidade-racao" name="quantidade" min="1" step="1" placeholder="Ex.: 75" required>
+                    </div>
+                </div>
 
                 <div class="modal-actions">
                     <button id="cancelar-agendamento" type="button" class="button-secondary">Cancelar</button>
