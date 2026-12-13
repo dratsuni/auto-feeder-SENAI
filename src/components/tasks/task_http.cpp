@@ -6,28 +6,37 @@
 #include <math.h>
 #include "./include/task_http.h"
 #include "../http/include/http.h"
+#include "../conectividade/wifi/include/wifi.h"
 
-#define TASK_HTTP_INTERVALO_MS 30000
+#define TASK_HTTP_INTERVALO_MS 10000
 #define TASK_LIBERACAO_INTERVALO_MS 5000
 #define TASK_HTTP_PILHA 8192
+#define VARIACAO_PESO_G 2.0f
+#define VARIACAO_NIVEL 2
 
 static TaskHandle_t tarefa_http = nullptr;
 static QueueHandle_t fila_peso = nullptr;
 static QueueHandle_t fila_nivel = nullptr;
+static float peso_enviado = -1;
+static int nivel_enviado = -1;
 static String caminho_http;
 static String caminho_tigela;
 static String caminho_liberar_racao;
-static void (*processar_json)(const char *json);
+static bool (*processar_json)(const char *json);
 static void (*processar_liberacao)(const char *json);
 
 static void consultar_porcoes(){
+    static String ultima_versao;
     String resposta;
-    int status = http_get(caminho_http.c_str(), &resposta);
+    String etag;
+    int status = http_get(caminho_http.c_str(), &resposta, &etag);
+    if (status != 200 || resposta.isEmpty()) return;
 
-    if (status == 200){
-        processar_json(resposta.c_str());
-    } else {
-        Serial.printf("Falha na leitura HTTP: %d\n", status);
+    const String &versao = etag.isEmpty() ? resposta : etag;
+    if (versao == ultima_versao) return;
+
+    if (processar_json(resposta.c_str())){
+        ultima_versao = versao;
     }
 }
 
@@ -37,74 +46,106 @@ static void consultar_liberacao(){
 
     if (status == 200){
         processar_liberacao(resposta.c_str());
-    } else {
-        Serial.printf("Falha na leitura da liberacao: %d\n", status);
     }
 }
 
 static void publicar_peso(float peso_g){
+    if (peso_enviado >= 0 && fabsf(peso_g - peso_enviado) < VARIACAO_PESO_G){
+        return;
+    }
+
     char json[48];
     snprintf(json, sizeof(json), "%.3f", peso_g);
 
     int status = http_put(caminho_tigela.c_str(), json);
-    if (status < 200 || status >= 300){
-        Serial.printf("Falha no envio do peso da tigela: %d\n", status);
+    if (status >= 200 && status < 300){
+        peso_enviado = peso_g;
     }
 }
 
 static void publicar_nivel(int porcentagem){
+    if (nivel_enviado >= 0 && abs(porcentagem - nivel_enviado) < VARIACAO_NIVEL){
+        return;
+    }
+
     char json[4];
     snprintf(json, sizeof(json), "%d", porcentagem);
 
     int status = http_put("/comedouro/reservatorio/percentual.json", json);
-    if (status < 200 || status >= 300){
-        Serial.printf("Falha no envio do nivel: %d\n", status);
+    if (status >= 200 && status < 300){
+        nivel_enviado = porcentagem;
     }
+}
+
+static bool publicar_status_conexao(){
+    int status = http_put("/comedouro/status_conexao.json", "true");
+    return status >= 200 && status < 300;
 }
 
 static void task_http(void *){
     const TickType_t intervalo = pdMS_TO_TICKS(TASK_HTTP_INTERVALO_MS);
     const TickType_t intervalo_liberacao = pdMS_TO_TICKS(TASK_LIBERACAO_INTERVALO_MS);
-    const TickType_t espera = pdMS_TO_TICKS(500);
+    const TickType_t espera = pdMS_TO_TICKS(100);
 
     TickType_t ultima_consulta = 0;
     TickType_t ultima_liberacao = 0;
+    TickType_t ultimo_status = 0;
+    unsigned int conexao = 0;
     bool consultar_ao_conectar = true;
+    bool status_enviado = false;
 
     while (true){
-        if (WiFi.status() != WL_CONNECTED){
+        bool conectado = WiFi.status() == WL_CONNECTED;
+        unsigned int atual = numero_conexao_wifi();
+        if (!conectado || atual != conexao){
+            if (!consultar_ao_conectar) http_desconectar();
+            conexao = atual;
             consultar_ao_conectar = true;
+            status_enviado = false;
+            peso_enviado = -1;
+            nivel_enviado = -1;
+        }
+        if (!conectado){
             vTaskDelay(espera);
             continue;
         }
 
+        if (!status_enviado && (consultar_ao_conectar ||
+            xTaskGetTickCount() - ultimo_status >= intervalo_liberacao)){
+            status_enviado = publicar_status_conexao();
+            ultimo_status = xTaskGetTickCount();
+        }
+
         if (consultar_ao_conectar ||
             xTaskGetTickCount() - ultima_liberacao >= intervalo_liberacao){
-            consultar_liberacao();
             ultima_liberacao = xTaskGetTickCount();
+            consultar_liberacao();
         }
 
         TickType_t decorrido = xTaskGetTickCount() - ultima_consulta;
 
         if (consultar_ao_conectar || decorrido >= intervalo){
-            consultar_porcoes();
             ultima_consulta = xTaskGetTickCount();
+            consultar_porcoes();
             consultar_ao_conectar = false;
         }
 
+        if (numero_conexao_wifi() != conexao) continue;
+
         float peso_g;
-        if (xQueueReceive(fila_peso, &peso_g, espera) == pdTRUE){
+        if (xQueueReceive(fila_peso, &peso_g, 0) == pdTRUE){
             publicar_peso(peso_g);
         }
 
         int porcentagem;
-        if (xQueueReceive(fila_nivel, &porcentagem, 0) == pdTRUE){
+        if (numero_conexao_wifi() == conexao && xQueueReceive(fila_nivel, &porcentagem, 0) == pdTRUE){
             publicar_nivel(porcentagem);
         }
+        vTaskDelay(espera);
     }
 }
 
-bool iniciar_task_http(const char *caminho, void (*receber_json)(const char *json),
+bool iniciar_task_http(const char *caminho, bool (*receber_json)(const char *json),
                       const char *caminho_peso, const char *caminho_liberacao,
                       void (*receber_liberacao)(const char *json)){
     if (tarefa_http != nullptr || receber_json == nullptr ||

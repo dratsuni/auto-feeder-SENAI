@@ -1,6 +1,7 @@
 #ifndef PINO_H
 #define PINO_H
 
+#define BOTAO_BOOT 0
 #define POTE_DT 25
 #define POTE_SCK 26
 #define PINO_SERVO 18

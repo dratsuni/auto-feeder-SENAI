@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include "./include/hx711.h"
 
-#define HX711_AMOSTRAS 10
 #define HX711_LIMITE_LEITURA_MS 1200UL
+#define HX711_VARIACAO_TARA_G 5.0f
 
 void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float fator){
     balanca->zero = zero;
@@ -15,9 +15,9 @@ void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float
     pinMode(pin_dt, INPUT_PULLUP);
 }
 
-void atualizar_balanca(Balanca *balanca){
+bool atualizar_balanca(Balanca *balanca){
     if (!balanca->sensor.is_ready()){
-        return;
+        return false;
     }
 
     balanca->bruto = balanca->sensor.read();
@@ -27,6 +27,7 @@ void atualizar_balanca(Balanca *balanca){
     }
     balanca->ultima_leitura = millis();
     balanca->leu = true;
+    return true;
 }
 
 bool balanca_tem_leitura(const Balanca *balanca, unsigned long agora){
@@ -47,6 +48,23 @@ void pegar_leitura_bruta(long *leitura){
 
 void tarar_balanca(){
     balanca.tare(HX711_AMOSTRAS);
+}
+
+bool tarar_balanca(const long leituras[], float fator, long *zero){
+    long menor = leituras[0];
+    long maior = menor;
+    long soma = 0;
+    for (int i = 0; i < HX711_AMOSTRAS; i++){
+        menor = min(menor, leituras[i]);
+        maior = max(maior, leituras[i]);
+        soma += leituras[i];
+    }
+    if (menor <= -8388608L || maior >= 8388607L || (menor == 0 && maior == 0) || fator == 0 ||
+        maior - menor > fabsf(fator) * HX711_VARIACAO_TARA_G){
+        return false;
+    }
+    *zero = soma / HX711_AMOSTRAS;
+    return true;
 }
 
 void calibrar_balanca(float peso_conhecido){

@@ -3,6 +3,8 @@
 
 #include <HX711.h>
 
+#define HX711_AMOSTRAS 10
+
 struct Balanca {
     HX711 sensor;
     long zero;
@@ -14,8 +16,9 @@ struct Balanca {
 };
 
 void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float fator);
-void atualizar_balanca(Balanca *balanca);
+bool atualizar_balanca(Balanca *balanca);
 bool balanca_tem_leitura(const Balanca *balanca, unsigned long agora);
+bool tarar_balanca(const long leituras[], float fator, long *zero);
 
 void hx711_init(int pin_dt, int pin_sck);
 void tarar_balanca();
