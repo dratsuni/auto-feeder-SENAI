@@ -7,6 +7,7 @@
 #include "./include/task_http.h"
 #include "../http/include/http.h"
 #include "../conectividade/wifi/include/wifi.h"
+#include "../conectividade/firebase/include/firebase.h"
 
 #define TASK_HTTP_INTERVALO_MS 10000
 #define TASK_LIBERACAO_INTERVALO_MS 5000
@@ -71,14 +72,14 @@ static void publicar_nivel(int porcentagem){
     char json[4];
     snprintf(json, sizeof(json), "%d", porcentagem);
 
-    int status = http_put("/comedouro/reservatorio/percentual.json", json);
+    int status = http_put(CAMINHO_NIVEL, json);
     if (status >= 200 && status < 300){
         nivel_enviado = porcentagem;
     }
 }
 
 static bool publicar_status_conexao(){
-    int status = http_put("/comedouro/status_conexao.json", "true");
+    int status = http_put(CAMINHO_STATUS, "true");
     return status >= 200 && status < 300;
 }
 

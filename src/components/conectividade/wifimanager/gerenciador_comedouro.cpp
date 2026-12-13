@@ -6,6 +6,9 @@
 #include "include/gerenciador_comedouro.h"
 #include "../wifi/include/wifi.h"
 
+#define BOTAO_TIGELA "<form action='/tigela'><button>Configurar tigela</button></form><br>"
+#define BOTAO_SAIR "<form method='post' action='/sair'><button>Sair</button></form><br>"
+
 enum EstadoWifi { WIFI_CONECTANDO, WIFI_CONFIGURANDO, WIFI_PRONTO };
 
 static EstadoWifi estado = WIFI_CONECTANDO;
@@ -37,8 +40,6 @@ static const char pagina[] = R"HTML(
 document.addEventListener('DOMContentLoaded', function () {
     const botao = document.querySelector('form[action="/wifi"] button');
     if (botao) botao.textContent = 'Configurar Wi-Fi';
-    const sair = document.querySelector('form[action="/exit"] button');
-    if (sair) sair.textContent = 'Sair';
     const lista = document.getElementById('fuso');
     if (!lista) return;
 
@@ -47,7 +48,13 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelector('label[for=p]').textContent = 'Senha';
         document.querySelector('label[for=showpass]').textContent = 'Mostrar senha';
         const etapa = location.search === '?etapa=2';
-        if (etapa) document.body.insertAdjacentHTML('afterbegin', '<h2>Etapa 2 de 2 · Wi-Fi</h2>');
+        if (etapa) {
+            document.querySelector('.wrap').insertAdjacentHTML(
+                'afterbegin',
+                '<p style="font:1.1em sans-serif">Etapa 2 de 2</p>' +
+                '<h2>Configurar Wi-Fi</h2>'
+            );
+        }
         lista.form.querySelector('button').textContent = etapa ? 'Conectar e concluir' : 'Conectar';
     }
 
@@ -80,6 +87,11 @@ static EstadoWifi estado_wifi(){
 
 static void abrir_portal(WiFiManager *){
     definir_estado(WIFI_CONFIGURANDO);
+    Serial.println("[Portal] Configuracao iniciada.");
+}
+
+static void preparando_conexao(){
+    Serial.println("[Portal] Formulario Wi-Fi recebido. Aguardando conexao.");
 }
 
 static int ler_fuso(){
@@ -90,10 +102,19 @@ static int ler_fuso(){
 
 static void salvar_fuso(){
     int novo = ler_fuso();
-    if (!novo || fuso == novo) return;
+    if (!novo){
+        Serial.println("[Portal] Fuso horario ausente ou invalido.");
+        return;
+    }
+    if (fuso == novo){
+        Serial.println("[Portal] Fuso horario mantido.");
+        return;
+    }
     fuso = novo;
     if (!memoria.putUChar("utc", fuso)){
-        Serial.println("Falha ao salvar o fuso horario.");
+        Serial.println("[Portal] Falha ao salvar o fuso horario.");
+    } else {
+        Serial.println("[Portal] Fuso horario salvo.");
     }
 }
 
@@ -162,9 +183,11 @@ static void salvar_tigela(){
     if (primeiro_cadastro && !erro){
         if (reutilizar_rede){
             if (!fuso) salvar_fuso();
+            Serial.println("[Portal] Tigela salva. Retomando rede salva.");
             portal.server->send(200, "text/plain; charset=utf-8", "Tigela salva. Conectando ao Wi-Fi salvo.");
             portal.stopConfigPortal();
         } else {
+            Serial.println("[Portal] Tigela salva. Aguardando configuracao do Wi-Fi.");
             etapa_wifi();
         }
         return;
@@ -181,7 +204,22 @@ static bool falta_tigela(WebServer &){
     return !capacidade_atual;
 }
 
-static void registrar_pagina_tigela(){
+static void voltar_inicio(){
+    Serial.println("[Portal] Acesso a /exit redirecionado para o inicio.");
+    portal.server->sendHeader("Cache-Control", "no-store");
+    portal.server->sendHeader("Location", "/");
+    portal.server->send(303);
+}
+
+static void sair_portal(){
+    Serial.println("[Portal] Saida solicitada pelo botao Sair.");
+    portal.server->sendHeader("Cache-Control", "no-store");
+    portal.server->send(200, "text/plain; charset=utf-8", "Encerrando configuração.");
+    portal.stopConfigPortal();
+}
+
+static void registrar_rotas(){
+    portal.server->on("/exit", HTTP_ANY, voltar_inicio);
     portal.server->on("/tigela", HTTP_GET, pagina_tigela);
     portal.server->on("/tigela", HTTP_POST, salvar_tigela);
     if (!capacidade_atual){
@@ -193,9 +231,14 @@ static void registrar_pagina_tigela(){
     if (!fuso) portal.server->on("/", HTTP_GET, etapa_wifi);
 }
 
+static void registrar_rotas_troca(){
+    registrar_rotas();
+    portal.server->on("/sair", HTTP_POST, sair_portal);
+}
+
 static bool configurar_rede(bool troca){
-    const char *menu[] = {"wifi", "custom", "exit"};
-    portal.setMenu(menu, troca ? 3 : 2);
+    portal.setCustomMenuHTML(troca ? BOTAO_TIGELA BOTAO_SAIR : BOTAO_TIGELA);
+    portal.setWebServerCallback(troca ? registrar_rotas_troca : registrar_rotas);
     portal.setConfigPortalTimeout(fuso && capacidade_atual ? 180 : 0);
     snprintf(senha, sizeof(senha), "%08lX%02lX", (unsigned long)esp_random(),
              (unsigned long)(esp_random() & 255));
@@ -212,12 +255,14 @@ static bool configurar_rede(bool troca){
 
     bool conectado = portal.startConfigPortal("Comedouro", senha);
     if (!conectado && troca && rede_anterior.length()){
+        Serial.println("[Portal] Tentando reconectar a rede anterior.");
         WiFi.begin(rede_anterior, senha_anterior);
     }
     return conectado;
 }
 
 static void task_wifi(void *){
+    const char *menu[] = {"wifi", "custom"};
     static const char *const fusos[] = {"FNT2", "BRT3", "AMT4", "ACT5"};
     static WiFiManagerParameter campo_fuso(formulario);
     bool troca = false;
@@ -232,10 +277,10 @@ static void task_wifi(void *){
     portal.setDebugOutput(false);
     portal.setConnectTimeout(15);
     portal.setCustomHeadElement(pagina);
-    portal.setCustomMenuHTML("<form action='/tigela'><button>Configurar tigela</button></form><br>");
-    portal.setWebServerCallback(registrar_pagina_tigela);
+    portal.setMenu(menu, 2);
     portal.addParameter(&campo_fuso);
     portal.setAPCallback(abrir_portal);
+    portal.setPreSaveConfigCallback(preparando_conexao);
     portal.setSaveConfigCallback(salvar_fuso);
 
     while (true){
@@ -246,7 +291,9 @@ static void task_wifi(void *){
         definir_estado(WIFI_CONECTANDO);
         if (conectado && fuso){
             configTzTime(fusos[fuso - 2], "pool.ntp.org", "time.google.com");
+            Serial.println("[Portal] Wi-Fi conectado e fuso definido.");
         } else if (!troca){
+            Serial.println("[Portal] Configuracao incompleta. Tentando novamente.");
             delay(1000);
             continue;
         }
