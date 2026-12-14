@@ -9,7 +9,7 @@ void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float
     balanca->fator = fator;
     balanca->bruto = 0;
     balanca->gramas = 0;
-    balanca->leu = false;
+    balanca->possui_leitura = false;
 
     balanca->sensor.begin(pin_dt, pin_sck);
 }
@@ -24,12 +24,12 @@ bool atualizar_balanca(Balanca *balanca){
         balanca->gramas = (balanca->bruto - (float)balanca->zero) / balanca->fator;
     }
     balanca->ultima_leitura = millis();
-    balanca->leu = true;
+    balanca->possui_leitura = true;
     return true;
 }
 
 bool balanca_tem_leitura(const Balanca *balanca, unsigned long agora){
-    return balanca->leu && agora - balanca->ultima_leitura <= HX711_LIMITE_LEITURA_MS;
+    return balanca->possui_leitura && agora - balanca->ultima_leitura <= HX711_LIMITE_LEITURA_MS;
 }
 
 HX711 balanca;

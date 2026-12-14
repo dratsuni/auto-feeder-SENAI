@@ -12,7 +12,7 @@ struct Balanca {
     long bruto;
     float gramas;
     unsigned long ultima_leitura;
-    bool leu;
+    bool possui_leitura;
 };
 
 void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float fator);

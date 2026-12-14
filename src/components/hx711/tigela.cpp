@@ -28,7 +28,7 @@ static void carregar_tigela(){
 
 void reiniciar_leitura_tigela(){
     if (pote.sensor.is_ready()) pote.sensor.read();
-    pote.leu = false;
+    pote.possui_leitura = false;
 }
 
 const char *configurar_tigela(int capacidade){
