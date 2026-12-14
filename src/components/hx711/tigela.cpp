@@ -2,7 +2,6 @@
 #include "include/tigela.h"
 #include "include/hx711.h"
 #include "../pinos/include/pino.h"
-#include "../conectividade/wifimanager/include/gerenciador_comedouro.h"
 
 #define LIMITE_TARA_MS 2500UL
 
@@ -13,6 +12,8 @@ typedef struct {
 
 static configuracao_tigela_t tigela;
 static Balanca pote;
+static float mediana;
+static int amostras_mediana;
 static Preferences *memoria_tigela;
 
 static void carregar_tigela(){
@@ -25,44 +26,41 @@ static void carregar_tigela(){
     }
 }
 
-void configurar_tigela(bool nova_leitura, unsigned long agora){
-    static long leituras[HX711_AMOSTRAS];
-    static int quantidade = 0;
-    static int capacidade = 0;
-    static unsigned long inicio;
+void reiniciar_leitura_tigela(){
+    if (pote.sensor.is_ready()) pote.sensor.read();
+    pote.leu = false;
+}
 
-    if (!capacidade){
-        if (!receber_pedido_tigela(&capacidade)) return;
-        quantidade = 0;
-        inicio = agora;
-        return;
+const char *configurar_tigela(int capacidade){
+    if (capacidade <= 0 || capacidade > CAPACIDADE_MAX_G){
+        return "Informe uma capacidade válida em gramas.";
     }
+    if (!memoria_tigela) return "Memória indisponível.";
 
-    const char *erro = nullptr;
-    if (agora - inicio >= LIMITE_TARA_MS){
-        erro = "Sem sinal da balança. Verifique a conexão do sensor.";
-    } else {
-        if (!nova_leitura) return;
-        leituras[quantidade++] = pote.bruto;
-        if (quantidade < HX711_AMOSTRAS) return;
-
-        configuracao_tigela_t nova = {0, capacidade};
-        if (!tarar_balanca(leituras, pote.fator, &nova.zero)){
-            erro = "Leitura instável ou inválida. Deixe a tigela vazia e parada.";
-        } else if (!memoria_tigela){
-            erro = "Memória indisponível.";
-        } else if (nova.zero != tigela.zero || nova.capacidade_g != tigela.capacidade_g){
-            if (memoria_tigela->putBytes("tigela", &nova, sizeof(nova)) == sizeof(nova)){
-                tigela = nova;
-                pote.zero = nova.zero;
-                pote.leu = false;
-            } else {
-                erro = "Não foi possível salvar a configuração.";
-            }
+    long leituras[HX711_AMOSTRAS];
+    configuracao_tigela_t nova = {0, capacidade};
+    reiniciar_leitura_tigela();
+    unsigned long inicio = millis();
+    for (int i = 0; i < HX711_AMOSTRAS; i++){
+        unsigned long decorrido = millis() - inicio;
+        if (decorrido >= LIMITE_TARA_MS ||
+            !pote.sensor.wait_ready_timeout(LIMITE_TARA_MS - decorrido, 5)){
+            return "Sem sinal da balança. Verifique a conexão do sensor.";
         }
+        leituras[i] = pote.sensor.read();
     }
-    capacidade = 0;
-    responder_pedido_tigela(erro);
+
+    if (!tarar_balanca(leituras, pote.fator, &nova.zero)){
+        return "Leitura instável ou inválida. Deixe a tigela vazia e parada.";
+    }
+    if (nova.zero == tigela.zero && nova.capacidade_g == tigela.capacidade_g) return nullptr;
+    if (memoria_tigela->putBytes("tigela", &nova, sizeof(nova)) != sizeof(nova)){
+        return "Não foi possível salvar a configuração.";
+    }
+
+    tigela = nova;
+    pote.zero = nova.zero;
+    return nullptr;
 }
 
 void iniciar_tigela(Preferences *memoria){
@@ -74,15 +72,44 @@ void iniciar_tigela(Preferences *memoria){
 }
 
 bool atualizar_tigela(){
-    return atualizar_balanca(&pote);
+    static float penultima;
+    static float anterior;
+    bool tem_historico = tigela_tem_leitura(millis());
+    if (!atualizar_balanca(&pote)) return false;
+
+    if (!tem_historico){
+        penultima = anterior = pote.gramas;
+        amostras_mediana = 0;
+    }
+    if (amostras_mediana < 3) amostras_mediana++;
+    mediana = constrain(pote.gramas, min(penultima, anterior), max(penultima, anterior));
+    penultima = anterior;
+    anterior = pote.gramas;
+    return true;
 }
 
 int capacidade_tigela(){
     return tigela.capacidade_g;
 }
 
+bool tigela_cheia_confirmada(){
+    return amostras_mediana == 3 && mediana >= capacidade_tigela();
+}
+
 float peso_tigela(){
+    return max(0.0f, pote.gramas);
+}
+
+float peso_tigela_filtrado(){
+    return mediana <= TOLERANCIA_ZERO_G ? 0.0f : mediana;
+}
+
+float peso_tigela_com_sinal(){
     return pote.gramas;
+}
+
+long zero_tigela(){
+    return pote.zero;
 }
 
 long leitura_bruta_tigela(){

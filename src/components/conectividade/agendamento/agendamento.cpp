@@ -3,7 +3,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include "include/agendamento.h"
-#include "../wifimanager/include/gerenciador_comedouro.h"
+#include "../../hx711/include/tigela.h"
 
 #define LIMITE_PORCAO_G CAPACIDADE_MAX_G
 

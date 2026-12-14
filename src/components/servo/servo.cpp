@@ -4,6 +4,7 @@
 
 #define SERVO_PULSO_MIN_US 1000
 #define SERVO_PULSO_MAX_US 2000
+#define SERVO_LENTO_US 1600
 
 static Servo motor;
 static int pulso_parado;
@@ -36,13 +37,14 @@ bool servo_init(int pino, int pulso_parado_us, int pulso_giro_us){
     return servo_parar();
 }
 
-bool servo_girar(){
+bool servo_girar(bool lento){
     if (!motor.attached()){
         return false;
     }
 
-    motor.writeMicroseconds(pulso_giro);
-    Serial.printf("Servo girando: %d us.\n", pulso_giro);
+    int pulso = lento ? SERVO_LENTO_US : pulso_giro;
+    motor.writeMicroseconds(pulso);
+    Serial.printf("Servo girando: %d us.\n", pulso);
     return true;
 }
 

@@ -9,11 +9,13 @@
 
 #define SERVO_PARADO_US 1500
 #define SERVO_GIRO_US 2000
+#define MARGEM_REDUCAO_G 10
 #define LIMITE_DOSAGEM_MS 15000UL
 
 static bool servo_pronto;
 static bool dosando;
 static bool dosagem_manual;
+static bool giro_lento;
 static bool liberar_racao;
 static bool liberacao_atendida;
 static float peso_inicial_pote;
@@ -51,16 +53,21 @@ static void parar_dosagem(const char *motivo){
 }
 
 void acompanhar_dosagem(unsigned long agora){
-    if (!tigela_tem_leitura(agora)){
+    float liberado = peso_tigela() - peso_inicial_pote;
+    float restante = porcao_atual_g - liberado;
+
+    if (!dosagem_manual && !tigela_tem_leitura(agora)){
         parar_dosagem("Dosagem interrompida: falha na balanca.");
-    } else if (peso_tigela() >= capacidade_tigela()){
+    } else if (dosagem_manual ? tigela_cheia_confirmada() : peso_tigela() >= capacidade_tigela()){
         parar_dosagem("Servo parado: limite da tigela atingido.");
     } else if (dosagem_manual && !liberar_racao){
         parar_dosagem("Liberacao cancelada pelo Firebase.");
-    } else if (!dosagem_manual && peso_tigela() - peso_inicial_pote >= porcao_atual_g){
+    } else if (!dosagem_manual && restante <= 0){
         parar_dosagem("Servo parado: porcao atingida.");
     } else if (agora - inicio_dosagem >= LIMITE_DOSAGEM_MS){
         parar_dosagem("Dosagem interrompida: limite de tempo.");
+    } else if (!dosagem_manual && !giro_lento && restante <= MARGEM_REDUCAO_G){
+        giro_lento = servo_girar(true);
     }
 }
 
@@ -73,7 +80,7 @@ static void verificar_liberacao(unsigned long agora){
     liberacao_atendida = true;
     if (peso_tigela() >= capacidade_tigela()){
         Serial.println("Liberacao ignorada: tigela cheia.");
-    } else if (servo_girar()){
+    } else if (servo_girar(false)){
         inicio_dosagem = agora;
         dosagem_manual = true;
         dosando = true;
@@ -100,13 +107,23 @@ static void verificar_horario(time_t horario, const char *hora_atual, unsigned l
 
     if (peso_tigela() + gramas > capacidade_tigela()){
         Serial.println("Porcao pulada: sem espaco no pote.");
-    } else if (servo_girar()){
+        return;
+    }
+
+    giro_lento = gramas <= MARGEM_REDUCAO_G;
+    if (servo_girar(giro_lento)){
         peso_inicial_pote = peso_tigela();
         porcao_atual_g = gramas;
         inicio_dosagem = millis();
         dosagem_manual = false;
         dosando = true;
     }
+}
+
+void reiniciar_liberacao_manual(){
+    descartar_liberacao_anterior();
+    liberar_racao = false;
+    liberacao_atendida = true;
 }
 
 void atualizar_comando_manual(){

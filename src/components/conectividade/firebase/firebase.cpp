@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <WiFi.h>
+#include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include "include/firebase.h"
@@ -16,18 +17,25 @@
 #define INTERVALO_REINICIO_FIREBASE_MS 5000UL
 
 static const char FIREBASE_URL[] = "https://comedouro-2174a-default-rtdb.firebaseio.com/";
+
+typedef struct {
+    int64_t inicio;
+    bool liberar;
+} comando_manual_t;
+
+static int64_t fim_portal;
 static QueueHandle_t fila_liberacao;
 static bool firebase_iniciado;
 
-static void receber_liberacao(const char *json){
+static void receber_liberacao(const char *json, int64_t inicio){
     JsonDocument documento;
     if (deserializeJson(documento, json) || !documento.is<bool>()){
         Serial.println("Comando de liberacao invalido no Firebase.");
         return;
     }
 
-    bool liberar = documento.as<bool>();
-    xQueueOverwrite(fila_liberacao, &liberar);
+    comando_manual_t comando = {inicio, documento.as<bool>()};
+    xQueueOverwrite(fila_liberacao, &comando);
 }
 
 void iniciar_firebase(){
@@ -39,7 +47,7 @@ void iniciar_firebase(){
     ultima_tentativa = agora;
 
     if (fila_liberacao == nullptr){
-        fila_liberacao = xQueueCreate(1, sizeof(bool));
+        fila_liberacao = xQueueCreate(1, sizeof(comando_manual_t));
     }
 
     if (fila_liberacao == nullptr || !iniciar_agendamento() || !http_init(FIREBASE_URL) ||
@@ -52,8 +60,17 @@ void iniciar_firebase(){
     firebase_iniciado = true;
 }
 
+void descartar_liberacao_anterior(){
+    fim_portal = esp_timer_get_time();
+}
+
 bool ler_liberacao(bool *liberar){
-    return fila_liberacao != nullptr && xQueueReceive(fila_liberacao, liberar, 0) == pdTRUE;
+    comando_manual_t comando;
+    if (!fila_liberacao || xQueueReceive(fila_liberacao, &comando, 0) != pdTRUE) return false;
+    if (comando.inicio <= fim_portal) return false;
+
+    *liberar = comando.liberar;
+    return true;
 }
 
 void publicar_medidas(unsigned long agora){
@@ -70,7 +87,7 @@ void publicar_medidas(unsigned long agora){
     }
 
     if (capacidade_tigela() && wifi_configurado() && FATOR_POTE != 0.0f && tigela_tem_leitura(agora) &&
-        agora - ultimo_peso >= INTERVALO_ENVIO_MS && enviar_peso_tigela(peso_tigela())){
+        agora - ultimo_peso >= INTERVALO_ENVIO_MS && enviar_peso_tigela(peso_tigela_filtrado())){
         ultimo_peso = agora;
     }
 

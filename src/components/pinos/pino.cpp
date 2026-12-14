@@ -4,7 +4,6 @@
 
 void init_pinos(){
     pinMode(BOTAO_BOOT, INPUT_PULLUP);
-    pinMode(POTE_DT, INPUT_PULLUP);
     pinMode(POTE_SCK, OUTPUT);
     digitalWrite(POTE_SCK, LOW);
 

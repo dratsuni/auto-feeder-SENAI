@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_timer.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/task.h>
@@ -24,14 +25,14 @@ static String caminho_http;
 static String caminho_tigela;
 static String caminho_liberar_racao;
 static bool (*processar_json)(const char *json);
-static void (*processar_liberacao)(const char *json);
+static receber_liberacao_t processar_liberacao;
 
-static void consultar_porcoes(){
+static void consultar_porcoes(unsigned int conexao){
     static String ultima_versao;
     String resposta;
     String etag;
     int status = http_get(caminho_http.c_str(), &resposta, &etag);
-    if (status != 200 || resposta.isEmpty()) return;
+    if (status != 200 || resposta.isEmpty() || numero_conexao_wifi() != conexao) return;
 
     const String &versao = etag.isEmpty() ? resposta : etag;
     if (versao == ultima_versao) return;
@@ -41,17 +42,19 @@ static void consultar_porcoes(){
     }
 }
 
-static void consultar_liberacao(){
+static void consultar_liberacao(unsigned int conexao){
     String resposta;
+    int64_t inicio = esp_timer_get_time();
     int status = http_get(caminho_liberar_racao.c_str(), &resposta);
 
-    if (status == 200){
-        processar_liberacao(resposta.c_str());
+    if (status == 200 && numero_conexao_wifi() == conexao){
+        processar_liberacao(resposta.c_str(), inicio);
     }
 }
 
 static void publicar_peso(float peso_g){
-    if (peso_enviado >= 0 && fabsf(peso_g - peso_enviado) < VARIACAO_PESO_G){
+    bool mudou_zero = (peso_enviado == 0) != (peso_g == 0);
+    if (peso_enviado >= 0 && !mudou_zero && fabsf(peso_g - peso_enviado) < VARIACAO_PESO_G){
         return;
     }
 
@@ -120,14 +123,14 @@ static void task_http(void *){
         if (consultar_ao_conectar ||
             xTaskGetTickCount() - ultima_liberacao >= intervalo_liberacao){
             ultima_liberacao = xTaskGetTickCount();
-            consultar_liberacao();
+            consultar_liberacao(conexao);
         }
 
         TickType_t decorrido = xTaskGetTickCount() - ultima_consulta;
 
         if (consultar_ao_conectar || decorrido >= intervalo){
             ultima_consulta = xTaskGetTickCount();
-            consultar_porcoes();
+            consultar_porcoes(conexao);
             consultar_ao_conectar = false;
         }
 
@@ -148,7 +151,7 @@ static void task_http(void *){
 
 bool iniciar_task_http(const char *caminho, bool (*receber_json)(const char *json),
                       const char *caminho_peso, const char *caminho_liberacao,
-                      void (*receber_liberacao)(const char *json)){
+                      receber_liberacao_t receber_liberacao){
     if (tarefa_http != nullptr || receber_json == nullptr ||
         caminho == nullptr || caminho[0] != '/' ||
         caminho_peso == nullptr || caminho_peso[0] != '/' ||

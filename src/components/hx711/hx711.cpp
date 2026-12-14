@@ -2,7 +2,7 @@
 #include "./include/hx711.h"
 
 #define HX711_LIMITE_LEITURA_MS 1200UL
-#define HX711_VARIACAO_TARA_G 5.0f
+#define HX711_VARIACAO_TARA_G 2.0f
 
 void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float fator){
     balanca->zero = zero;
@@ -12,7 +12,6 @@ void iniciar_balanca(Balanca *balanca, int pin_dt, int pin_sck, long zero, float
     balanca->leu = false;
 
     balanca->sensor.begin(pin_dt, pin_sck);
-    pinMode(pin_dt, INPUT_PULLUP);
 }
 
 bool atualizar_balanca(Balanca *balanca){
@@ -22,8 +21,7 @@ bool atualizar_balanca(Balanca *balanca){
 
     balanca->bruto = balanca->sensor.read();
     if (balanca->fator != 0.0f){
-        float peso = (balanca->bruto - (float)balanca->zero) / balanca->fator;
-        balanca->gramas = max(0.0f, peso);
+        balanca->gramas = (balanca->bruto - (float)balanca->zero) / balanca->fator;
     }
     balanca->ultima_leitura = millis();
     balanca->leu = true;

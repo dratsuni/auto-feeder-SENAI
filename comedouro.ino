@@ -33,9 +33,8 @@ void setup(){
     if (ALTURA_RESERVATORIO_CM <= 0){
         Serial.println("Configure a altura do reservatorio em centimetros.");
     }
-    if (!iniciar_gerenciador_comedouro(capacidade_tigela())){
-        Serial.println("Falha ao iniciar o gerenciador do comedouro.");
-    }
+    iniciar_gerenciador_comedouro();
+    reiniciar_leitura_tigela();
 }
 
 void loop(){
@@ -43,18 +42,19 @@ void loop(){
     verificar_tempo_ciclo(inicio);
 
     int progresso_wifi = reboot_wifi(esta_dosando());
-    if (!esta_dosando() && progresso_wifi > 0){
-        atualizar_oled(nullptr, inicio, progresso_wifi);
+    if (progresso_wifi == 100 && !esta_dosando()){
+        trocar_wifi();
+        reiniciar_liberacao_manual();
+        reiniciar_leitura_tigela();
+        reiniciar_tempo_ciclo();
+        progresso_wifi = 0;
+    } else {
+        if (progresso_wifi > 0) atualizar_oled(nullptr, inicio, progresso_wifi);
+        atualizar_tigela();
     }
 
     iniciar_firebase();
-
-    bool nova_leitura = atualizar_tigela();
     unsigned long agora = millis();
-    if (!esta_dosando() && senha_portal_wifi()){
-        configurar_tigela(nova_leitura, agora);
-    }
-
     atualizar_comando_manual();
     if (esta_dosando()){
         acompanhar_dosagem(agora);
@@ -75,7 +75,7 @@ void loop(){
             dados.hora_atual = hora_atual;
             dados.ocupacao_reservatorio = pegar_ocupacao_reservatorio();
             dados.capacidade_tigela = capacidade_tigela();
-            dados.peso_tigela = peso_tigela();
+            dados.peso_tigela = peso_tigela_filtrado();
             dados.peso_disponivel = tigela_tem_leitura(agora) && FATOR_POTE != 0.0f;
             atualizar_oled(&dados, agora, 0);
         }

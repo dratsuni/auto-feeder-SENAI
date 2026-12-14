@@ -7,5 +7,6 @@
 #define CAMINHO_STATUS "/comedouro/status_conexao.json"
 
 void iniciar_firebase();
+void descartar_liberacao_anterior();
 bool ler_liberacao(bool *liberar);
 void publicar_medidas(unsigned long agora);

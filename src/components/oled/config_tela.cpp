@@ -4,7 +4,6 @@
 #include "include/oled.h"
 #include "../conectividade/agendamento/include/agendamento.h"
 #include "../conectividade/reboot_wifi/include/reboot_wifi.h"
-#include "../conectividade/wifimanager/include/gerenciador_comedouro.h"
 #include "../http/include/http.h"
 
 #define INTERVALO_TELA_MS 3000UL
@@ -90,7 +89,10 @@ static void mostrar_status(const char *hora_atual){
     escrever_texto_centralizado(status, 46, 2);
 }
 
-static void mostrar_configuracao_wifi(const char *senha, int progresso_wifi){
+static bool mostrando_wifi;
+
+void mostrar_configuracao_wifi(const char *senha, int progresso_wifi){
+    mostrando_wifi = true;
     clear();
     desenhar_retangulo(0, 0, 128, 64, false);
     escrever_texto_centralizado("CONFIGURAR COMEDOURO", 4, 1);
@@ -113,18 +115,14 @@ static void mostrar_configuracao_wifi(const char *senha, int progresso_wifi){
 void atualizar_oled(const dados_tela_t *dados, unsigned long agora, int progresso_wifi){
     static unsigned long ultima_tela = -INTERVALO_TELA_MS;
     static int tela = 0;
-    static bool mostrando_wifi = false;
     static int ultimo_progresso = 0;
-    const char *senha = senha_portal_wifi();
-    if (senha || progresso_wifi > 0){
+    if (progresso_wifi > 0){
         if (mostrando_wifi && ultimo_progresso == progresso_wifi) return;
-        mostrar_configuracao_wifi(senha, progresso_wifi);
-        mostrando_wifi = true;
+        mostrar_configuracao_wifi(nullptr, progresso_wifi);
         ultimo_progresso = progresso_wifi;
         return;
     }
     if (mostrando_wifi){
-        if (ultimo_progresso == 100 && !wifi_configurado()) return;
         mostrando_wifi = false;
         ultimo_progresso = 0;
         ultima_tela = agora - INTERVALO_TELA_MS;
